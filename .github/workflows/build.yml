@@ -5,7 +5,7 @@ on:
 permissions:
   contents: write
 env:
-  APP_NAME: "Kodla"          # Uygulamanın telefondaki adı
+  APP_NAME: "Kolaykod"          # Uygulamanın telefondaki adı
   APP_ID: "com.kodla.app"    # Paket adı
 jobs:
   build:
