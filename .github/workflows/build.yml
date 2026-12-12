@@ -60,6 +60,22 @@ jobs:
                   sourceCompatibility JavaVersion.VERSION_17
                   targetCompatibility JavaVersion.VERSION_17
               }
+              signingConfigs {
+                  fixed {
+                      if (System.getenv("KS_FILE")) {
+                          storeFile file(System.getenv("KS_FILE"))
+                          storePassword System.getenv("KS_PASS")
+                          keyAlias System.getenv("KS_ALIAS")
+                          keyPassword System.getenv("KS_KEYPASS")
+                      }
+                  }
+              }
+              buildTypes {
+                  release {
+                      minifyEnabled false
+                      signingConfig System.getenv("KS_FILE") ? signingConfigs.fixed : signingConfigs.debug
+                  }
+              }
           }
           chaquopy { defaultConfig { version = "3.13" } }
           EOF
@@ -83,18 +99,34 @@ jobs:
               </application>
           </manifest>
           EOF
-          cat > app/src/main/java/com/kodla/app/MainActivity.java <<EOF
+          cat > app/src/main/java/com/kodla/app/MainActivity.java <<'EOF'
           package com.kodla.app;
           import android.app.Activity;
+          import android.app.AlertDialog;
+          import android.content.ClipData;
+          import android.content.ClipboardManager;
+          import android.content.Context;
+          import android.content.Intent;
+          import android.net.Uri;
           import android.os.Bundle;
           import android.webkit.JavascriptInterface;
+          import android.webkit.JsPromptResult;
+          import android.webkit.JsResult;
+          import android.webkit.ValueCallback;
+          import android.webkit.WebChromeClient;
           import android.webkit.WebSettings;
           import android.webkit.WebView;
+          import android.widget.EditText;
           import com.chaquo.python.Python;
+          import java.io.OutputStream;
           import org.json.JSONArray;
+
           public class MainActivity extends Activity {
               private WebView web;
-              public static class Bridge {
+              private ValueCallback<Uri[]> chooser;
+              private String pendingText;
+
+              public class Bridge {
                   @JavascriptInterface
                   public String run(String src, String inp) {
                       try {
@@ -103,7 +135,26 @@ jobs:
                           return new JSONArray().put("").put(false).put(String.valueOf(e)).toString();
                       }
                   }
+                  @JavascriptInterface
+                  public void copy(final String text) {
+                      runOnUiThread(new Runnable() { public void run() {
+                          ClipboardManager cm = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
+                          if (cm != null) cm.setPrimaryClip(ClipData.newPlainText("Kodla", text));
+                      }});
+                  }
+                  @JavascriptInterface
+                  public void saveFile(final String name, final String text) {
+                      runOnUiThread(new Runnable() { public void run() {
+                          pendingText = text;
+                          Intent i = new Intent(Intent.ACTION_CREATE_DOCUMENT);
+                          i.addCategory(Intent.CATEGORY_OPENABLE);
+                          i.setType("text/plain");
+                          i.putExtra(Intent.EXTRA_TITLE, name);
+                          try { startActivityForResult(i, 2); } catch (Exception e) { pendingText = null; }
+                      }});
+                  }
               }
+
               @Override protected void onCreate(Bundle b) {
                   super.onCreate(b);
                   web = new WebView(this);
@@ -111,21 +162,100 @@ jobs:
                   s.setJavaScriptEnabled(true);
                   s.setDomStorageEnabled(true);
                   web.addJavascriptInterface(new Bridge(), "Android");
+                  web.setWebChromeClient(new WebChromeClient() {
+                      @Override public boolean onJsAlert(WebView v, String url, String msg, final JsResult r) {
+                          new AlertDialog.Builder(MainActivity.this).setMessage(msg)
+                              .setPositiveButton("Tamam", (d, w) -> r.confirm())
+                              .setOnCancelListener(d -> r.confirm()).show();
+                          return true;
+                      }
+                      @Override public boolean onJsConfirm(WebView v, String url, String msg, final JsResult r) {
+                          new AlertDialog.Builder(MainActivity.this).setMessage(msg)
+                              .setPositiveButton("Tamam", (d, w) -> r.confirm())
+                              .setNegativeButton("İptal", (d, w) -> r.cancel())
+                              .setOnCancelListener(d -> r.cancel()).show();
+                          return true;
+                      }
+                      @Override public boolean onJsPrompt(WebView v, String url, String msg, String def, final JsPromptResult r) {
+                          final EditText et = new EditText(MainActivity.this);
+                          et.setText(def == null ? "" : def);
+                          new AlertDialog.Builder(MainActivity.this).setMessage(msg).setView(et)
+                              .setPositiveButton("Tamam", (d, w) -> r.confirm(et.getText().toString()))
+                              .setNegativeButton("İptal", (d, w) -> r.cancel())
+                              .setOnCancelListener(d -> r.cancel()).show();
+                          return true;
+                      }
+                      @Override public boolean onShowFileChooser(WebView v, ValueCallback<Uri[]> cb, FileChooserParams p) {
+                          if (chooser != null) chooser.onReceiveValue(null);
+                          chooser = cb;
+                          Intent i = new Intent(Intent.ACTION_GET_CONTENT);
+                          i.addCategory(Intent.CATEGORY_OPENABLE);
+                          i.setType("*/*");
+                          if (p.getMode() == FileChooserParams.MODE_OPEN_MULTIPLE) i.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true);
+                          try { startActivityForResult(Intent.createChooser(i, "Dosya seç"), 1); }
+                          catch (Exception e) { chooser = null; return false; }
+                          return true;
+                      }
+                  });
                   setContentView(web);
                   web.loadUrl("file:///android_asset/index.html");
               }
+
+              @Override protected void onActivityResult(int req, int res, Intent data) {
+                  super.onActivityResult(req, res, data);
+                  if (req == 1 && chooser != null) {
+                      Uri[] out = null;
+                      if (res == RESULT_OK && data != null) {
+                          if (data.getClipData() != null) {
+                              ClipData cd = data.getClipData();
+                              out = new Uri[cd.getItemCount()];
+                              for (int k = 0; k < out.length; k++) out[k] = cd.getItemAt(k).getUri();
+                          } else if (data.getData() != null) {
+                              out = new Uri[]{ data.getData() };
+                          }
+                      }
+                      chooser.onReceiveValue(out);
+                      chooser = null;
+                  } else if (req == 2) {
+                      if (res == RESULT_OK && data != null && data.getData() != null && pendingText != null) {
+                          try {
+                              OutputStream os = getContentResolver().openOutputStream(data.getData());
+                              os.write(pendingText.getBytes("UTF-8"));
+                              os.close();
+                          } catch (Exception e) { }
+                      }
+                      pendingText = null;
+                  }
+              }
+
               @Override public void onBackPressed() {
-                  web.evaluateJavascript("(function(){try{return window.kodlaBack?window.kodlaBack():false}catch(e){return false}})()", new android.webkit.ValueCallback<String>() {
+                  web.evaluateJavascript("(function(){try{return window.kodlaBack?window.kodlaBack():false}catch(e){return false}})()", new ValueCallback<String>() {
                       public void onReceiveValue(String v) { if (!"true".equals(v)) finish(); }
                   });
               }
           }
           EOF
+      - name: Sabit imza anahtarını hazırla (varsa)
+        env:
+          KS_B64: ${{ secrets.KEYSTORE_BASE64 }}
+        run: |
+          if [ -n "$KS_B64" ]; then
+            echo "$KS_B64" | base64 -d > "$GITHUB_WORKSPACE/android/release.jks"
+            echo "KS_FILE=$GITHUB_WORKSPACE/android/release.jks" >> "$GITHUB_ENV"
+            echo "Sabit keystore kullanılacak."
+          else
+            echo "::warning::KEYSTORE_BASE64 yok, geçici debug imzası kullanılıyor (güncelleme kurulmaz)."
+          fi
       - name: APK derle
-        run: gradle -p android assembleDebug --no-daemon
+        env:
+          KS_PASS: ${{ secrets.KEYSTORE_PASSWORD }}
+          KS_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KS_KEYPASS: ${{ secrets.KEY_PASSWORD }}
+        run: gradle -p android assembleRelease --no-daemon
       - name: APK'yı yayınla
         uses: softprops/action-gh-release@v2
         with:
           tag_name: build-${{ github.run_number }}
           name: Kodla build ${{ github.run_number }}
-          files: android/app/build/outputs/apk/debug/app-debug.apk
+          files: android/app/build/outputs/apk/release/app-release.apk
+          
