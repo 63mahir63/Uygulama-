@@ -24,9 +24,14 @@ jobs:
           cp 13.html android/app/src/main/assets/index.html
           cp runner.py android/app/src/main/python/runner.py
           ICON='@android:drawable/sym_def_app_icon'
-          if [ -f icon.png ]; then
-            mkdir -p android/app/src/main/res/mipmap-xxhdpi
-            cp icon.png android/app/src/main/res/mipmap-xxhdpi/ic_launcher.png
+          ICONF=$(ls *.png 2>/dev/null | head -n 1)
+          if [ -n "$ICONF" ]; then
+            R=android/app/src/main/res
+            mkdir -p $R/mipmap-xxhdpi $R/mipmap-anydpi-v26 $R/values
+            cp "$ICONF" $R/mipmap-xxhdpi/ic_launcher.png
+            cp "$ICONF" $R/mipmap-xxhdpi/ic_launcher_fg.png
+            echo '<resources><color name="ic_bg">#FF5A14</color></resources>' > $R/values/ic_bg.xml
+            echo '<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android"><background android:drawable="@color/ic_bg"/><foreground><inset android:drawable="@mipmap/ic_launcher_fg" android:inset="16.67%"/></foreground></adaptive-icon>' > $R/mipmap-anydpi-v26/ic_launcher.xml
             ICON='@mipmap/ic_launcher'
           fi
           cd android
