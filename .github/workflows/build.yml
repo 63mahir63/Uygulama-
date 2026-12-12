@@ -115,7 +115,9 @@ jobs:
                   web.loadUrl("file:///android_asset/index.html");
               }
               @Override public void onBackPressed() {
-                  if (web.canGoBack()) web.goBack(); else super.onBackPressed();
+                  web.evaluateJavascript("(function(){try{return window.kodlaBack?window.kodlaBack():false}catch(e){return false}})()", new android.webkit.ValueCallback<String>() {
+                      public void onReceiveValue(String v) { if (!"true".equals(v)) finish(); }
+                  });
               }
           }
           EOF
