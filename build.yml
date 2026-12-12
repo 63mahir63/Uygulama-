@@ -1,0 +1,130 @@
+name: APK derle
+on:
+  push:
+  workflow_dispatch:
+permissions:
+  contents: write
+env:
+  APP_NAME: "Kodla"          # Uygulamanın telefondaki adı
+  APP_ID: "com.kodla.app"    # Paket adı
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: "17" }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.13" }
+      - uses: android-actions/setup-android@v3
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: "8.9" }
+      - name: Android projesini oluştur
+        run: |
+          mkdir -p android/app/src/main/{assets,python,java/com/kodla/app}
+          cp 13.html android/app/src/main/assets/index.html
+          cp runner.py android/app/src/main/python/runner.py
+          ICON='@android:drawable/sym_def_app_icon'
+          if [ -f icon.png ]; then
+            mkdir -p android/app/src/main/res/mipmap-xxhdpi
+            cp icon.png android/app/src/main/res/mipmap-xxhdpi/ic_launcher.png
+            ICON='@mipmap/ic_launcher'
+          fi
+          cd android
+          cat > settings.gradle <<EOF
+          pluginManagement { repositories { google(); mavenCentral(); gradlePluginPortal() } }
+          dependencyResolutionManagement { repositories { google(); mavenCentral() } }
+          rootProject.name = "Kodla"
+          include ':app'
+          EOF
+          cat > build.gradle <<EOF
+          plugins {
+              id 'com.android.application' version '8.7.3' apply false
+              id 'com.chaquo.python' version '17.0.0' apply false
+          }
+          EOF
+          echo "org.gradle.jvmargs=-Xmx2g" > gradle.properties
+          cat > app/build.gradle <<EOF
+          plugins { id 'com.android.application'; id 'com.chaquo.python' }
+          android {
+              namespace 'com.kodla.app'
+              compileSdk 35
+              defaultConfig {
+                  applicationId "$APP_ID"
+                  minSdk 24
+                  targetSdk 34
+                  versionCode ${{ github.run_number }}
+                  versionName "1.${{ github.run_number }}"
+                  ndk { abiFilters 'arm64-v8a', 'x86_64' }
+              }
+              compileOptions {
+                  sourceCompatibility JavaVersion.VERSION_17
+                  targetCompatibility JavaVersion.VERSION_17
+              }
+          }
+          chaquopy { defaultConfig { version = "3.13" } }
+          EOF
+          cat > app/src/main/AndroidManifest.xml <<EOF
+          <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+              <!-- İzin eklemek için buraya satır ekle, örn:
+              <uses-permission android:name="android.permission.INTERNET"/> -->
+              <application
+                  android:name="com.chaquo.python.android.PyApplication"
+                  android:label="$APP_NAME"
+                  android:icon="$ICON"
+                  android:theme="@android:style/Theme.DeviceDefault.NoActionBar">
+                  <activity android:name=".MainActivity" android:exported="true"
+                      android:windowSoftInputMode="adjustResize"
+                      android:configChanges="orientation|screenSize|keyboardHidden|smallestScreenSize|screenLayout|uiMode">
+                      <intent-filter>
+                          <action android:name="android.intent.action.MAIN"/>
+                          <category android:name="android.intent.category.LAUNCHER"/>
+                      </intent-filter>
+                  </activity>
+              </application>
+          </manifest>
+          EOF
+          cat > app/src/main/java/com/kodla/app/MainActivity.java <<EOF
+          package com.kodla.app;
+          import android.app.Activity;
+          import android.os.Bundle;
+          import android.webkit.JavascriptInterface;
+          import android.webkit.WebSettings;
+          import android.webkit.WebView;
+          import com.chaquo.python.Python;
+          import org.json.JSONArray;
+          public class MainActivity extends Activity {
+              private WebView web;
+              public static class Bridge {
+                  @JavascriptInterface
+                  public String run(String src, String inp) {
+                      try {
+                          return Python.getInstance().getModule("runner").callAttr("run", src, inp).toString();
+                      } catch (Throwable e) {
+                          return new JSONArray().put("").put(false).put(String.valueOf(e)).toString();
+                      }
+                  }
+              }
+              @Override protected void onCreate(Bundle b) {
+                  super.onCreate(b);
+                  web = new WebView(this);
+                  WebSettings s = web.getSettings();
+                  s.setJavaScriptEnabled(true);
+                  s.setDomStorageEnabled(true);
+                  web.addJavascriptInterface(new Bridge(), "Android");
+                  setContentView(web);
+                  web.loadUrl("file:///android_asset/index.html");
+              }
+              @Override public void onBackPressed() {
+                  if (web.canGoBack()) web.goBack(); else super.onBackPressed();
+              }
+          }
+          EOF
+      - name: APK derle
+        run: gradle -p android assembleDebug --no-daemon
+      - name: APK'yı yayınla
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: build-${{ github.run_number }}
+          name: Kodla build ${{ github.run_number }}
+          files: android/app/build/outputs/apk/debug/app-debug.apk
