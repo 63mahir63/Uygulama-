@@ -23,6 +23,7 @@ jobs:
           mkdir -p android/app/src/main/{assets,python,java/com/kodla/app}
           cp 13.html android/app/src/main/assets/index.html
           cp runner.py android/app/src/main/python/runner.py
+          cp google-services.json android/app/google-services.json
           ICON='@android:drawable/sym_def_app_icon'
           ICONF=$(ls *.png 2>/dev/null | head -n 1)
           if [ -n "$ICONF" ]; then
@@ -61,11 +62,12 @@ jobs:
           plugins {
               id 'com.android.application' version '8.7.3' apply false
               id 'com.chaquo.python' version '17.0.0' apply false
+              id 'com.google.gms.google-services' version '4.4.2' apply false
           }
           EOF
           echo "org.gradle.jvmargs=-Xmx2g" > gradle.properties
           cat > app/build.gradle <<EOF
-          plugins { id 'com.android.application'; id 'com.chaquo.python' }
+          plugins { id 'com.android.application'; id 'com.chaquo.python'; id 'com.google.gms.google-services' }
           android {
               namespace 'com.kodla.app'
               compileSdk 35
@@ -99,6 +101,11 @@ jobs:
               }
           }
           chaquopy { defaultConfig { version = "3.13" } }
+          dependencies {
+              implementation platform('com.google.firebase:firebase-bom:33.7.0')
+              implementation 'com.google.firebase:firebase-auth'
+              implementation 'com.google.android.gms:play-services-auth:21.3.0'
+          }
           EOF
           cat > app/src/main/AndroidManifest.xml <<EOF
           <manifest xmlns:android="http://schemas.android.com/apk/res/android">
@@ -140,11 +147,39 @@ jobs:
           import com.chaquo.python.Python;
           import java.io.OutputStream;
           import org.json.JSONArray;
+          import org.json.JSONObject;
+          import com.google.android.gms.auth.api.signin.GoogleSignIn;
+          import com.google.android.gms.auth.api.signin.GoogleSignInAccount;
+          import com.google.android.gms.auth.api.signin.GoogleSignInClient;
+          import com.google.android.gms.auth.api.signin.GoogleSignInOptions;
+          import com.google.android.gms.common.api.ApiException;
+          import com.google.firebase.auth.AuthCredential;
+          import com.google.firebase.auth.FirebaseAuth;
+          import com.google.firebase.auth.FirebaseUser;
+          import com.google.firebase.auth.GoogleAuthProvider;
 
           public class MainActivity extends Activity {
               private WebView web;
               private ValueCallback<Uri[]> chooser;
               private String pendingText;
+              private GoogleSignInClient gsc;
+
+              private String userJson(FirebaseUser u) {
+                  try {
+                      return new JSONObject().put("name", u.getDisplayName()).put("email", u.getEmail())
+                          .put("uid", u.getUid()).put("photo", String.valueOf(u.getPhotoUrl())).toString();
+                  } catch (Exception e) { return ""; }
+              }
+
+              private void sendUser(FirebaseUser u, String err) {
+                  JSONObject o = new JSONObject();
+                  try {
+                      if (u != null) o.put("user", new JSONObject(userJson(u)));
+                      if (err != null) o.put("error", err);
+                  } catch (Exception e) { }
+                  final String js = "window.onGoogleLogin&&window.onGoogleLogin(" + o + ")";
+                  runOnUiThread(() -> web.evaluateJavascript(js, null));
+              }
 
               public class Bridge {
                   @JavascriptInterface
@@ -184,6 +219,23 @@ jobs:
                           i.putExtra(Intent.EXTRA_TITLE, name);
                           try { startActivityForResult(i, 2); } catch (Exception e) { pendingText = null; }
                       }});
+                  }
+                  @JavascriptInterface
+                  public void googleLogin() {
+                      runOnUiThread(() -> startActivityForResult(gsc.getSignInIntent(), 3));
+                  }
+                  @JavascriptInterface
+                  public void googleLogout() {
+                      runOnUiThread(() -> {
+                          FirebaseAuth.getInstance().signOut();
+                          gsc.signOut();
+                          sendUser(null, null);
+                      });
+                  }
+                  @JavascriptInterface
+                  public String currentUser() {
+                      FirebaseUser u = FirebaseAuth.getInstance().getCurrentUser();
+                      return u == null ? "" : userJson(u);
                   }
               }
 
@@ -229,6 +281,9 @@ jobs:
                           return true;
                       }
                   });
+                  GoogleSignInOptions gso = new GoogleSignInOptions.Builder(GoogleSignInOptions.DEFAULT_SIGN_IN)
+                      .requestIdToken(getString(R.string.default_web_client_id)).requestEmail().build();
+                  gsc = GoogleSignIn.getClient(this, gso);
                   setContentView(web);
                   web.loadUrl("file:///android_asset/index.html");
               }
@@ -257,6 +312,19 @@ jobs:
                           } catch (Exception e) { }
                       }
                       pendingText = null;
+                  } else if (req == 3) {
+                      try {
+                          GoogleSignInAccount a = GoogleSignIn.getSignedInAccountFromIntent(data).getResult(ApiException.class);
+                          AuthCredential c = GoogleAuthProvider.getCredential(a.getIdToken(), null);
+                          FirebaseAuth.getInstance().signInWithCredential(c).addOnCompleteListener(this, t -> {
+                              if (t.isSuccessful()) sendUser(FirebaseAuth.getInstance().getCurrentUser(), null);
+                              else sendUser(null, String.valueOf(t.getException()));
+                          });
+                      } catch (ApiException e) {
+                          sendUser(null, "Hata kodu: " + e.getStatusCode());
+                      } catch (Exception e) {
+                          sendUser(null, String.valueOf(e));
+                      }
                   }
               }
 
