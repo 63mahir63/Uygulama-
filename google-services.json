@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "1051917619725",
+    "project_id": "kolaykod-c0dab",
+    "storage_bucket": "kolaykod-c0dab.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1051917619725:android:6329eb64e3617bb0d6bb44",
+        "android_client_info": {
+          "package_name": "com.kodla.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDhN9GWmDLsAoXm_akL88NgyvP5rJg39uI"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
