@@ -66,6 +66,7 @@ jobs:
           }
           EOF
           echo "org.gradle.jvmargs=-Xmx2g" > gradle.properties
+          echo "android.useAndroidX=true" >> gradle.properties
           cat > app/build.gradle <<EOF
           plugins { id 'com.android.application'; id 'com.chaquo.python'; id 'com.google.gms.google-services' }
           android {
