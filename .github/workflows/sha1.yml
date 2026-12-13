@@ -1,0 +1,15 @@
+name: SHA1 goster
+on: workflow_dispatch
+jobs:
+  sha1:
+    runs-on: ubuntu-latest
+    steps:
+      - name: SHA-1 yazdir
+        env:
+          KS_B64: ${{ secrets.KEYSTORE_BASE64 }}
+          KS_PASS: ${{ secrets.KEYSTORE_PASSWORD }}
+          KS_ALIAS: ${{ secrets.KEY_ALIAS }}
+        run: |
+          if [ -z "$KS_B64" ]; then echo "KEYSTORE_BASE64 yok!"; exit 1; fi
+          echo "$KS_B64" | base64 -d > release.jks
+          keytool -list -v -keystore release.jks -alias "$KS_ALIAS" -storepass "$KS_PASS" | grep -E "SHA1|SHA256"
