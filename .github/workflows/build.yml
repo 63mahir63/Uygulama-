@@ -34,6 +34,22 @@ jobs:
             echo '<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android"><background android:drawable="@color/ic_bg"/><foreground><inset android:drawable="@mipmap/ic_launcher_fg" android:inset="16.67%"/></foreground></adaptive-icon>' > $R/mipmap-anydpi-v26/ic_launcher.xml
             ICON='@mipmap/ic_launcher'
           fi
+          cat > upd.js <<'EOF'
+          (function(){var A=window.Android;if(!A||!A.version)return;
+          setTimeout(function(){fetch("https://api.github.com/repos/__REPO__/releases/latest").then(function(r){return r.json()}).then(function(j){
+          var n=parseInt(String(j.tag_name||"").replace(/\D/g,""),10),c=parseInt(A.version(),10);
+          if(n>c&&confirm("Yeni sürüm var (build "+n+"). İndirilsin mi?\n\nİlerlemen silinmez: inen dosyayı aç ve eskisinin üstüne kur."))
+          A.openUrl("https://github.com/__REPO__/releases/latest/download/app-release.apk")}).catch(function(){})},3000)})();
+          EOF
+          sed -i "s#__REPO__#$GITHUB_REPOSITORY#g" upd.js
+          python3 - <<'PY'
+          p="android/app/src/main/assets/index.html"
+          s=open(p,encoding="utf-8").read()
+          j=open("upd.js",encoding="utf-8").read()
+          i=s.rfind("</body>")
+          s=s[:i]+"<script>"+j+"</script>"+s[i:]
+          open(p,"w",encoding="utf-8").write(s)
+          PY
           cd android
           cat > settings.gradle <<EOF
           pluginManagement { repositories { google(); mavenCentral(); gradlePluginPortal() } }
@@ -86,8 +102,7 @@ jobs:
           EOF
           cat > app/src/main/AndroidManifest.xml <<EOF
           <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-              <!-- İzin eklemek için buraya satır ekle, örn:
-              <uses-permission android:name="android.permission.INTERNET"/> -->
+              <uses-permission android:name="android.permission.INTERNET"/>
               <application
                   android:name="com.chaquo.python.android.PyApplication"
                   android:label="$APP_NAME"
@@ -139,6 +154,18 @@ jobs:
                       } catch (Throwable e) {
                           return new JSONArray().put("").put(false).put(String.valueOf(e)).toString();
                       }
+                  }
+                  @JavascriptInterface
+                  public String version() {
+                      try { return String.valueOf(getPackageManager().getPackageInfo(getPackageName(), 0).versionCode); }
+                      catch (Exception e) { return "0"; }
+                  }
+                  @JavascriptInterface
+                  public void openUrl(final String url) {
+                      if (url == null || !url.startsWith("https://github.com/")) return;
+                      runOnUiThread(new Runnable() { public void run() {
+                          try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url))); } catch (Exception e) { }
+                      }});
                   }
                   @JavascriptInterface
                   public void copy(final String text) {
