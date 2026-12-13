@@ -1,0 +1,82 @@
+<div id="gbox" style="position:fixed;top:10px;right:10px;z-index:99">
+  <button id="gbtn" style="padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--text);font-size:15px">Google ile giriş</button>
+  <div id="gprof" style="display:none;position:relative">
+    <div id="gav" style="width:44px;height:44px;border-radius:50%;overflow:hidden;background:var(--accent);color:var(--accent-t);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:20px;border:2px solid var(--line)"></div>
+    <div id="gmenu" style="display:none;position:absolute;right:0;top:52px;width:230px;background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:14px;padding:14px;box-shadow:0 6px 24px rgba(0,0,0,.25)">
+      <div id="gname" style="font-weight:700;font-size:16px"></div>
+      <div id="gmail" style="font-size:13px;color:var(--muted);margin:2px 0 12px;overflow-wrap:anywhere"></div>
+      <button id="gout" style="width:100%;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--bad);font-size:15px;font-weight:600">Çıkış yap</button>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  var g=function(i){return document.getElementById(i)},A=window.Android,LS=localStorage;
+  /* Bulutla eşitlenen anahtarlar: yalnızca ilerleme */
+  var SY={"kodla-done":1,"kodla-td":1,"kodla-miss":1},cur=null,sup=false,pt=0;
+  function num(k){return +LS.getItem(k)||0}
+  function raw(k,v){sup=true;try{LS.setItem(k,v)}catch(e){}sup=false}
+  function snap(){var o={};for(var k in SY){var v=LS.getItem(k);if(v!==null)o[k]=v}return o}
+  function cnt(k){try{return Object.keys(JSON.parse(LS.getItem(k)||"{}")).length}catch(e){return 0}}
+  function hasProg(){return cnt("kodla-done")+cnt("kodla-td")>0}
+  function uni(a,b){var x={},y={};try{x=JSON.parse(a||"{}")}catch(e){}try{y=JSON.parse(b||"{}")}catch(e){}for(var k in y)x[k]=y[k];return JSON.stringify(x)}
+  function sched(){if(!cur||!A||!A.cloudPush)return;clearTimeout(pt);pt=setTimeout(push,3000)}
+  function push(){if(!cur||!A||!A.cloudPush)return;var d=JSON.stringify(snap());if(d.length>900000)return;A.cloudPush(d,String(num("kodla-lt")||Date.now()))}
+  function pull(){if(cur&&A&&A.cloudPull)A.cloudPull()}
+  function bump(k){if(sup||!SY[k])return;sup=true;try{LS.setItem("kodla-lt",String(Date.now()))}catch(e){}sup=false;sched()}
+  var si=Storage.prototype.setItem,ri=Storage.prototype.removeItem;
+  Storage.prototype.setItem=function(k,v){si.call(this,k,v);if(this===LS)bump(k)};
+  Storage.prototype.removeItem=function(k){ri.call(this,k);if(this===LS)bump(k)};
+  function apply(o,t,lt){sup=true;try{for(var k in SY){if(o[k]!==undefined)LS.setItem(k,o[k]);else LS.removeItem(k)}LS.setItem("kodla-st",String(t));LS.setItem("kodla-lt",String(lt))}catch(e){}sup=false;location.reload()}
+  window.onCloud=function(r){
+    if(r.error){if(window.toast)toast("Bulut: "+String(r.error).slice(0,80));return}
+    if(r.pushed){raw("kodla-st",String(r.pushed));return}
+    if(!r.pull)return;
+    var lt=num("kodla-lt");
+    if(!lt&&hasProg()){lt=Date.now();raw("kodla-lt",String(lt))}
+    if(!r.exists){if(lt)push();return}
+    var c={};try{c=JSON.parse(r.data)||{}}catch(e){return}
+    var ct=+r.t||0;
+    if(!LS.getItem("kodla-st")&&hasProg()){
+      c["kodla-done"]=uni(c["kodla-done"],LS.getItem("kodla-done"));
+      c["kodla-td"]=uni(c["kodla-td"],LS.getItem("kodla-td"));
+      apply(c,ct,Date.now());return}
+    if(ct>lt)apply(c,ct,ct);
+    else if(lt>ct)push();
+  };
+  function show(u){
+    cur=u||null;
+    if(u){
+      g("gbtn").style.display="none";
+      g("gprof").style.display="block";
+      g("gname").textContent=u.name||"Kullanıcı";
+      g("gmail").textContent=u.email||"";
+      var av=g("gav");
+      av.textContent=(u.name||"?").charAt(0).toUpperCase();
+      if(u.photo&&u.photo!=="null"){
+        var im=new Image();
+        im.style.cssText="width:100%;height:100%;object-fit:cover";
+        im.onload=function(){av.textContent="";av.appendChild(im)};
+        im.src=u.photo;
+      }
+      pull();
+    }else{
+      g("gprof").style.display="none";
+      g("gmenu").style.display="none";
+      g("gbtn").style.display="block";
+    }
+  }
+  window.onGoogleLogin=function(r){
+    if(r.user) show(r.user);
+    else if(r.error) alert("Giriş başarısız: "+r.error);
+    else show(null);
+  };
+  g("gbtn").onclick=function(){ if(window.Android&&Android.googleLogin) Android.googleLogin(); };
+  g("gav").onclick=function(){
+    var m=g("gmenu");
+    m.style.display=m.style.display==="block"?"none":"block";
+  };
+  g("gout").onclick=function(){ if(window.Android&&Android.googleLogout) Android.googleLogout(); };
+  try{var u=window.Android&&Android.currentUser(); if(u) show(JSON.parse(u));}catch(e){}
+})();
+</script>
