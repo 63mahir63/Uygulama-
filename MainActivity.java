@@ -28,6 +28,10 @@ import com.google.firebase.auth.AuthCredential;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.auth.GoogleAuthProvider;
+import com.google.firebase.firestore.DocumentSnapshot;
+import com.google.firebase.firestore.FirebaseFirestore;
+import java.util.HashMap;
+import java.util.Map;
 
 public class MainActivity extends Activity {
     private WebView web;
@@ -49,6 +53,11 @@ public class MainActivity extends Activity {
             if (err != null) o.put("error", err);
         } catch (Exception e) { }
         final String js = "window.onGoogleLogin&&window.onGoogleLogin(" + o + ")";
+        runOnUiThread(() -> web.evaluateJavascript(js, null));
+    }
+
+    private void cloud(JSONObject o) {
+        final String js = "window.onCloud&&window.onCloud(" + o + ")";
         runOnUiThread(() -> web.evaluateJavascript(js, null));
     }
 
@@ -101,6 +110,52 @@ public class MainActivity extends Activity {
                 FirebaseAuth.getInstance().signOut();
                 gsc.signOut();
                 sendUser(null, null);
+            });
+        }
+        @JavascriptInterface
+        public void cloudPull() {
+            runOnUiThread(() -> {
+                FirebaseUser u = FirebaseAuth.getInstance().getCurrentUser();
+                if (u == null) return;
+                FirebaseFirestore.getInstance().collection("users").document(u.getUid()).get().addOnCompleteListener(t -> {
+                    try {
+                        JSONObject o = new JSONObject();
+                        if (!t.isSuccessful()) {
+                            o.put("error", String.valueOf(t.getException()));
+                        } else {
+                            DocumentSnapshot d = t.getResult();
+                            o.put("pull", true);
+                            if (d != null && d.exists() && d.getString("data") != null) {
+                                Long tt = d.getLong("t");
+                                o.put("exists", true).put("data", d.getString("data")).put("t", tt == null ? 0 : tt.longValue());
+                            } else {
+                                o.put("exists", false);
+                            }
+                        }
+                        cloud(o);
+                    } catch (Exception e) { }
+                });
+            });
+        }
+        @JavascriptInterface
+        public void cloudPush(final String data, final String ts) {
+            runOnUiThread(() -> {
+                try {
+                    FirebaseUser u = FirebaseAuth.getInstance().getCurrentUser();
+                    if (u == null) return;
+                    final long tv = Long.parseLong(ts);
+                    Map<String, Object> m = new HashMap<>();
+                    m.put("data", data);
+                    m.put("t", tv);
+                    FirebaseFirestore.getInstance().collection("users").document(u.getUid()).set(m).addOnCompleteListener(t -> {
+                        try {
+                            JSONObject o = new JSONObject();
+                            if (t.isSuccessful()) o.put("pushed", tv);
+                            else o.put("error", String.valueOf(t.getException()));
+                            cloud(o);
+                        } catch (Exception e) { }
+                    });
+                } catch (Exception e) { }
             });
         }
         @JavascriptInterface
@@ -204,4 +259,4 @@ public class MainActivity extends Activity {
             public void onReceiveValue(String v) { if (!"true".equals(v)) finish(); }
         });
     }
-}
+            }
