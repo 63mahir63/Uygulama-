@@ -12,7 +12,20 @@
           "package_name": "com.kodla.app"
         }
       },
-      "oauth_client": [],
+      "oauth_client": [
+        {
+          "client_id": "1051917619725-up9doonbrsb7jfckq2f7jpfjol6o1hh8.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.kodla.app",
+            "certificate_hash": "1a6e6b2f9ffdaa4c91496cc54330eef87c81ce03"
+          }
+        },
+        {
+          "client_id": "1051917619725-kktm51a4fsdq8qrqgd23m3vcigjh14u6.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
       "api_key": [
         {
           "current_key": "AIzaSyDhN9GWmDLsAoXm_akL88NgyvP5rJg39uI"
@@ -20,7 +33,12 @@
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": []
+          "other_platform_oauth_client": [
+            {
+              "client_id": "1051917619725-kktm51a4fsdq8qrqgd23m3vcigjh14u6.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
         }
       }
     }
