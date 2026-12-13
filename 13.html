@@ -1005,3 +1005,14 @@ window.kodlaHl=hl;
 </script>
 </body>
 </html>
+<button id="gbtn" style="position:fixed;top:10px;right:10px;z-index:99;padding:8px 12px">Google ile giriş</button>
+<script>
+window.onGoogleLogin=function(r){
+  if(r.user){ alert("Merhaba "+r.user.name); }
+  else if(r.error){ alert("Giriş başarısız: "+r.error); }
+};
+document.getElementById("gbtn").onclick=function(){
+  if(window.Android&&Android.googleLogin) Android.googleLogin();
+};
+try{var u=window.Android&&Android.currentUser(); if(u) window.onGoogleLogin({user:JSON.parse(u)});}catch(e){}
+</script>
