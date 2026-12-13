@@ -1,13 +1,26 @@
-import sys, io, traceback, linecache, time
+import sys, io, traceback, linecache, time, random
 def __run(src, inputs):
-    out = io.StringIO()
-    pos = [0]
-    cnt = [0]
-    t0 = time.time()
+    inputs = list(inputs)
+    seed = None
+    if inputs and str(inputs[0]).startswith("\x01seed:"):
+        seed = int(str(inputs[0])[6:])
+        inputs = inputs[1:]
     class NeedInput(BaseException):
         pass
     class TimeLimit(BaseException):
         pass
+    class OutLimit(BaseException):
+        pass
+    class Out(io.StringIO):
+        def write(self, s):
+            if self.tell() > 200000:
+                raise OutLimit()
+            return io.StringIO.write(self, s)
+    out = Out()
+    pos = [0]
+    cnt = [0]
+    need = [False, 0]
+    t0 = time.time()
     def inp(prompt=""):
         out.write(str(prompt))
         if pos[0] < len(inputs):
@@ -15,6 +28,9 @@ def __run(src, inputs):
             pos[0] += 1
             out.write(v + "\n")
             return v
+        if not need[0]:
+            need[0] = True
+            need[1] = out.tell()
         raise NeedInput()
     def lt(frame, event, arg):
         if event == "line":
@@ -31,18 +47,22 @@ def __run(src, inputs):
     o1, o2 = sys.stdout, sys.stderr
     sys.stdout = out
     sys.stderr = out
-    need = False
     err = None
     try:
+        if seed is not None:
+            random.seed(seed)
         sys.settrace(tr)
         exec(compile(src, "<program>", "exec"), g)
     except NeedInput:
-        need = True
+        pass
     except SystemExit:
         pass
     except TimeLimit:
         sys.settrace(None)
         err = "RuntimeError: Program çok uzun sürdü, sonsuz döngü olabilir"
+    except OutLimit:
+        sys.settrace(None)
+        err = "RuntimeError: Çıktı çok uzun, program durduruldu (sonsuz döngü olabilir)"
     except BaseException:
         sys.settrace(None)
         ls = traceback.format_exc().splitlines(True)
@@ -59,7 +79,10 @@ def __run(src, inputs):
         sys.settrace(None)
         sys.stdout = o1
         sys.stderr = o2
-    return [out.getvalue(), need, err]
+    text = out.getvalue()
+    if need[0]:
+        return [text[:need[1]], True, None]
+    return [text, False, err]
 
 import json, re
 def run(src, inputs_json):
@@ -67,3 +90,4 @@ def run(src, inputs_json):
     if r[2]:
         r[2] = re.sub(r'  File "[^"]*runner\.py", line \d+, in __run\n    exec\(.*\n', '', r[2])
     return json.dumps(r)
+                      
