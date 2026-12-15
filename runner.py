@@ -11,6 +11,8 @@ def __run(src, inputs):
         pass
     class OutLimit(BaseException):
         pass
+    class SleepLimit(BaseException):
+        pass
     class Out(io.StringIO):
         def write(self, s):
             if self.tell() > 200000:
@@ -21,6 +23,16 @@ def __run(src, inputs):
     cnt = [0]
     need = [False, 0]
     t0 = time.time()
+    orig_sleep = time.sleep
+    def safe_sleep(sec=0):
+        try:
+            over = sec > 10 - (time.time() - t0)
+        except TypeError:
+            over = False
+        if over:
+            raise SleepLimit()
+        return orig_sleep(sec)
+    time.sleep = safe_sleep
     def inp(prompt=""):
         out.write(str(prompt))
         if pos[0] < len(inputs):
@@ -60,6 +72,9 @@ def __run(src, inputs):
     except TimeLimit:
         sys.settrace(None)
         err = "RuntimeError: Program çok uzun sürdü, sonsuz döngü olabilir"
+    except SleepLimit:
+        sys.settrace(None)
+        err = "RuntimeError: Program 10 saniyeden fazla bekliyor (time.sleep), durduruldu"
     except OutLimit:
         sys.settrace(None)
         err = "RuntimeError: Çıktı çok uzun, program durduruldu (sonsuz döngü olabilir)"
@@ -77,6 +92,7 @@ def __run(src, inputs):
         err = "".join(k)
     finally:
         sys.settrace(None)
+        time.sleep = orig_sleep
         sys.stdout = o1
         sys.stderr = o2
     text = out.getvalue()
@@ -90,4 +106,5 @@ def run(src, inputs_json):
     if r[2]:
         r[2] = re.sub(r'  File "[^"]*runner\.py", line \d+, in __run\n    exec\(.*\n', '', r[2])
     return json.dumps(r)
-                      
+
+    
