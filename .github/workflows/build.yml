@@ -115,12 +115,9 @@ jobs:
           }
           chaquopy { defaultConfig { version = "3.13" } }
           dependencies {
-              implementation platform('com.google.firebase:firebase-bom:34.19.0')
+              implementation platform('com.google.firebase:firebase-bom:33.7.0')
               implementation 'com.google.firebase:firebase-auth'
               implementation 'com.google.firebase:firebase-firestore'
-              implementation 'com.google.firebase:firebase-ai'
-              implementation 'com.google.guava:guava:31.0.1-android'
-              implementation 'org.reactivestreams:reactive-streams:1.0.4'
               implementation 'com.google.android.gms:play-services-auth:21.3.0'
           }
           EOF
@@ -167,5 +164,6 @@ jobs:
           tag_name: build-${{ github.run_number }}
           name: Kodla build ${{ github.run_number }}
           files: android/app/build/outputs/apk/release/app-release.apk
+
 
           
