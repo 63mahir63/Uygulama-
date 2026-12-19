@@ -259,4 +259,5 @@ public class MainActivity extends Activity {
             public void onReceiveValue(String v) { if (!"true".equals(v)) finish(); }
         });
     }
-}
+            }
+            
