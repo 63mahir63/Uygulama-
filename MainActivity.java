@@ -30,15 +30,6 @@ import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.auth.GoogleAuthProvider;
 import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FirebaseFirestore;
-import com.google.common.util.concurrent.FutureCallback;
-import com.google.common.util.concurrent.Futures;
-import com.google.common.util.concurrent.ListenableFuture;
-import com.google.firebase.ai.FirebaseAI;
-import com.google.firebase.ai.GenerativeModel;
-import com.google.firebase.ai.java.GenerativeModelFutures;
-import com.google.firebase.ai.type.Content;
-import com.google.firebase.ai.type.GenerateContentResponse;
-import com.google.firebase.ai.type.GenerativeBackend;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -47,7 +38,6 @@ public class MainActivity extends Activity {
     private ValueCallback<Uri[]> chooser;
     private String pendingText;
     private GoogleSignInClient gsc;
-    private GenerativeModelFutures aiModel;
 
     private String userJson(FirebaseUser u) {
         try {
@@ -63,17 +53,6 @@ public class MainActivity extends Activity {
             if (err != null) o.put("error", err);
         } catch (Exception e) { }
         final String js = "window.onGoogleLogin&&window.onGoogleLogin(" + o + ")";
-        runOnUiThread(() -> web.evaluateJavascript(js, null));
-    }
-
-    private void aiSend(String id, String text, String err) {
-        JSONObject o = new JSONObject();
-        try {
-            o.put("id", id);
-            if (text != null) o.put("text", text);
-            if (err != null) o.put("error", err);
-        } catch (Exception e) { }
-        final String js = "window.onAI&&window.onAI(" + o + ")";
         runOnUiThread(() -> web.evaluateJavascript(js, null));
     }
 
@@ -180,35 +159,6 @@ public class MainActivity extends Activity {
             });
         }
         @JavascriptInterface
-        public void askAI(final String prompt, final String id) {
-            runOnUiThread(() -> {
-                try {
-                    if (FirebaseAuth.getInstance().getCurrentUser() == null) {
-                        aiSend(id, null, "Önce Google ile giriş yapmalısın.");
-                        return;
-                    }
-                    if (aiModel == null) {
-                        GenerativeModel gm = FirebaseAI.getInstance(GenerativeBackend.googleAI())
-                            .generativeModel("gemini-3.5-flash");
-                        aiModel = GenerativeModelFutures.from(gm);
-                    }
-                    Content content = new Content.Builder().addText(prompt).build();
-                    ListenableFuture<GenerateContentResponse> f = aiModel.generateContent(content);
-                    Futures.addCallback(f, new FutureCallback<GenerateContentResponse>() {
-                        @Override public void onSuccess(GenerateContentResponse r) {
-                            String t = r.getText();
-                            aiSend(id, t == null ? "" : t, null);
-                        }
-                        @Override public void onFailure(Throwable t) {
-                            aiSend(id, null, String.valueOf(t));
-                        }
-                    }, r -> r.run());
-                } catch (Throwable e) {
-                    aiSend(id, null, String.valueOf(e));
-                }
-            });
-        }
-        @JavascriptInterface
         public String currentUser() {
             FirebaseUser u = FirebaseAuth.getInstance().getCurrentUser();
             return u == null ? "" : userJson(u);
@@ -309,4 +259,4 @@ public class MainActivity extends Activity {
             public void onReceiveValue(String v) { if (!"true".equals(v)) finish(); }
         });
     }
-            }
+}
