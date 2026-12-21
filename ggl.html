@@ -277,7 +277,7 @@ main.typing~#aifab,main.typing~#ainotch{display:none!important}
 #aisend{flex:0 0 auto;min-height:44px;border:0;border-radius:12px;padding:0 16px;font-size:16px;font-weight:600;background:var(--accent);color:var(--accent-t);cursor:pointer}
 #aisend:disabled{opacity:.5}
 </style>
-<style id="glstyle">
+<!--GATE-START--><style id="glstyle">
 #glogin{position:fixed;inset:0;z-index:100;background:var(--bg);color:var(--text);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center;-webkit-user-select:none;user-select:none}
 #glogin .gt1{font-size:38px;font-weight:800;margin:0 0 8px}
 #glogin p{color:var(--muted);max-width:320px;margin:0 0 26px;line-height:1.55;font-size:16px}
@@ -286,12 +286,11 @@ main.typing~#aifab,main.typing~#ainotch{display:none!important}
 #glerr{color:var(--bad);font-weight:600;margin-top:16px;max-width:320px;min-height:22px;font-size:15px;line-height:1.4}
 </style>
 <div id="glogin"><div class="gt1">Kodla</div><p>Devam etmek için Google hesabınla giriş yap. İlerlemen hesabında saklanır, telefon değiştirsen de kaybolmaz.</p><button id="glbtn" type="button">Google ile giriş yap</button><div id="glerr" role="alert"></div></div>
-<div id="aifab"><button id="aifx" type="button" aria-label="Gizle">×</button><button id="aifb" type="button" aria-label="Yapay zeka">🤖</button></div>
-<button id="ainotch" type="button" aria-label="Yapay zekayı göster">‹</button>
-<div id="aipage">
-  <div id="aihead">
-    <button id="aiback" type="button" aria-label="Geri">←</button>
-    <b>Yapay zeka</b>
-    <button id="aiclr" type="button" aria-label="Sohbeti temizle">🗑</button>
-    <button id="aikeyb" type="button" aria-label="API anahtarı">🔑</button>
-  
+<script>
+(function(){
+var A=window.Android,g=document.getElementById("glogin"),b=document.getElementById("glbtn"),e=document.getElementById("glerr"),tm,wt,apk=!!(A&&A.googleLogin);
+function usr(){try{var u=A&&A.currentUser&&A.currentUser();return u?JSON.parse(u):null}catch(x){return null}}
+var G=window.kdGate={
+  visible:function(){return g.style.display!=="none"},
+  set:function(u){if(!apk)return;if(u)g.style.display="none";else{e.textContent="";g.style.display="flex"}},
+  idle:function(){c
