@@ -241,6 +241,7 @@ html.kd main.typing .top,html.kd main.typing>.chips,html.kd main.typing #prog,ht
   }catch(er){if(er)console.error(er)}
 
   try{var u=window.Android&&Android.currentUser(); if(u) show(JSON.parse(u));}catch(e){}
+  var pk=document.getElementById("kdpre");if(pk)pk.remove();
 })();
 </script>
 
