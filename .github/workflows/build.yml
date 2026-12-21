@@ -48,6 +48,10 @@ jobs:
           python3 - <<'PY'
           p="android/app/src/main/assets/index.html"
           s=open(p,encoding="utf-8").read()
+          pre0='<style id="kdpre">main{visibility:hidden}</style><script>setTimeout(function(){var e=document.getElementById("kdpre");if(e)e.remove()},4000)</script>'
+          hh=s.find("</head>")
+          if hh!=-1:
+              s=s[:hh]+pre0+s[hh:]
           a=s.find('<div id="gbox"')
           if a==-1:
               a=s.find('<button id="gbtn"')
@@ -177,4 +181,5 @@ jobs:
           name: Kodla build ${{ github.run_number }}
           prerelease: true
           files: android/app/build/outputs/apk/release/app-release.apk
+
           
