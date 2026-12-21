@@ -1,3 +1,58 @@
+<div id="aifab"><button id="aifb" type="button" aria-label="Yapay zekâ">✨</button><button id="aifx" type="button" aria-label="Gizle">×</button></div>
+<button id="ainotch" type="button" aria-label="Yapay zekâyı göster">‹</button>
+<div id="aipage">
+<div id="aihead"><button id="aiback" type="button" aria-label="Geri">←</button><b>Yapay zekâ yardımcı</b><button id="aiclr" type="button" aria-label="Sohbeti temizle">🗑</button><button id="aikeyb" type="button" aria-label="Anahtar">🔑</button></div>
+<div id="aisetup"><h3>Yapay zekâyı bağla</h3>
+<p>Ücretsiz bir Google AI Studio anahtarı gerekir. Anahtar yalnızca bu telefonda saklanır, yedeğe ve hesabına eklenmez.</p>
+<ol><li>Aşağıdaki düğmeyle siteyi aç, Google hesabınla gir.</li><li><b>Create API key</b> düğmesine bas.</li><li>Çıkan anahtarı kopyala, buraya yapıştır.</li></ol>
+<button id="aisite" class="aib" type="button">AI Studio'yu aç</button>
+<input id="aikey" type="text" placeholder="AIza ile başlayan anahtar" autocomplete="off" autocapitalize="off" spellcheck="false">
+<button id="aisave" class="aib pri" type="button">Kaydet</button>
+<button id="aidel" class="aib bad" type="button" style="display:none">Anahtarı sil</button>
+<div class="sm" id="aimsg"></div></div>
+<div id="aichat"><div id="aimsgs"></div><div id="aichips"></div>
+<div id="aiin"><textarea id="aiti" rows="1" placeholder="Sorunu yaz…"></textarea><button id="aisend" type="button">Gönder</button></div></div>
+</div>
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)},LS=localStorage,KEY="kd_aikey",MODEL="gemini-flash-latest",hist=[],busy=false;
+var SYS="Sen 'Kodla' uygulamasında Python öğrenen yeni başlayanlar için sabırlı bir öğretmensin. Türkçe, kısa ve sade cevap ver (en fazla 6-8 cümle). Önce ipucu ver; tam çözümü yalnızca öğrenci açıkça isterse ya da birkaç denemeden sonra göster. Hata mesajlarını basitçe açıkla. Kod örneklerini ``` içinde yaz. Aşağıda öğrencinin şu an baktığı ders ve kodu var.";
+function gk(){try{return LS.getItem(KEY)||""}catch(e){return ""}}
+function ctx(){try{return "Ders: "+LESSONS[cur].t+"\nGörev: "+$("ltask").textContent+"\nÖğrencinin kodu:\n"+$("code").value+"\nSon çıktı: "+(lastOut||"(yok)")+(lastErr?"\nSon hata: "+lastErr:"")}catch(e){return ""}}
+function fill(el,t){el.textContent="";String(t).split(/```/).forEach(function(p,i){if(i%2){var pr=document.createElement("pre");pr.textContent=p.replace(/^[\w+-]*\n/,"").replace(/\n$/,"");el.appendChild(pr)}else if(p.trim()){el.appendChild(document.createTextNode(p.trim()))}})}
+function add(r,t){var d=document.createElement("div");d.className="aim "+r;fill(d,t);var m=$("aimsgs");m.appendChild(d);m.scrollTop=m.scrollHeight;return d}
+function setup(){$("aisetup").style.display="block";$("aichat").style.display="none";$("aidel").style.display=gk()?"block":"none";$("aikey").value="";$("aimsg").textContent=""}
+function chat(){$("aisetup").style.display="none";$("aichat").style.display="flex";if(!$("aimsgs").children.length)add("a","Merhaba! Dersle ya da kodunla ilgili takıldığın yeri sor. Çözümü hemen vermem, önce ipucu veririm.")}
+function openP(){$("aipage").style.display="flex";gk()?chat():setup()}
+function closeP(){$("aipage").style.display="none"}
+function fab(on){$("aifab").style.display=on?"flex":"none";$("ainotch").style.display=on?"none":"flex";try{LS.setItem("kd_aifab",on?"1":"0")}catch(e){}}
+fab(LS.getItem("kd_aifab")!=="0");
+$("aifb").onclick=openP;$("aifx").onclick=function(){fab(false)};$("ainotch").onclick=function(){fab(true)};
+$("aiback").onclick=closeP;$("aikeyb").onclick=setup;
+$("aiclr").onclick=function(){hist=[];$("aimsgs").innerHTML="";chat()};
+$("aisite").onclick=function(){var u="https://aistudio.google.com/apikey";if(window.Android&&Android.openUrl)Android.openUrl(u);else window.open(u,"_blank")};
+$("aisave").onclick=function(){var v=$("aikey").value.trim();if(!/^AIza[\w-]{20,}$/.test(v)){$("aimsg").textContent="Anahtar geçersiz görünüyor. AIza ile başlamalı, boşluk olmamalı.";return}try{LS.setItem(KEY,v)}catch(e){}chat()};
+$("aidel").onclick=function(){try{LS.removeItem(KEY)}catch(e){}hist=[];setup()};
+["Bu dersi basitçe anlat","Kodumda hata var, bul","Bir ipucu ver","Örnek göster"].forEach(function(t){var b=document.createElement("button");b.className="chip";b.type="button";b.textContent=t;b.onclick=function(){send(t)};$("aichips").appendChild(b)});
+$("aiti").addEventListener("input",function(){this.style.height="auto";this.style.height=Math.min(120,this.scrollHeight)+"px"});
+$("aisend").onclick=function(){send($("aiti").value)};
+function send(t){
+  t=(t||"").trim();if(!t||busy)return;var k=gk();if(!k){setup();return}
+  add("u",t);$("aiti").value="";$("aiti").style.height="44px";busy=true;$("aisend").disabled=true;
+  var w=add("a","…");hist.push({role:"user",parts:[{text:t}]});
+  function fail(m){hist.pop();w.className="aim e";fill(w,m)}
+  fetch("https://generativelanguage.googleapis.com/v1beta/models/"+MODEL+":generateContent",{method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":k},
+    body:JSON.stringify({systemInstruction:{parts:[{text:SYS+"\n\n"+ctx()}]},contents:hist.slice(-12)})})
+  .then(function(r){return r.json().catch(function(){return {}}).then(function(j){
+    if(!r.ok){var s=r.status;fail(s===400||s===403?"Anahtar geçersiz ya da izinsiz olabilir. Üstteki 🔑 ile değiştir.":s===429?"Çok sık istek gönderildi, biraz bekleyip tekrar dene.":"Hata ("+s+"): "+String((j.error&&j.error.message)||"bilinmiyor").slice(0,160));return}
+    var c=j.candidates&&j.candidates[0],x=c&&c.content&&c.content.parts?c.content.parts.map(function(p){return p.text||""}).join(""):"";
+    if(!x){fail("Cevap alınamadı, soruyu değiştirip tekrar dene.");return}
+    hist.push({role:"model",parts:[{text:x}]});fill(w,x)})})
+  .catch(function(){fail("Bağlanamadı. İnternet bağlantını kontrol et.")})
+  .then(function(){busy=false;$("aisend").disabled=false;var m=$("aimsgs");m.scrollTop=m.scrollHeight})}
+var ob=window.kodlaBack;window.kodlaBack=function(){if($("aipage").style.display==="flex"){closeP();return true}return ob?ob():false};
+})();
+</script>
 <!--GATE-START--><style id="glstyle">
 #glogin{position:fixed;inset:0;z-index:100;background:var(--bg);color:var(--text);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center;-webkit-user-select:none;user-select:none}
 #glogin .gt1{font-size:38px;font-weight:800;margin:0 0 8px}
