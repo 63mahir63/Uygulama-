@@ -157,7 +157,7 @@ html.kd main.typing .top,html.kd main.typing>.chips,html.kd main.typing #prog,ht
   }
   window.onGoogleLogin=function(r){
     if(r.user) show(r.user);
-    else if(r.error) alert("Giriş başarısız: "+r.error);
+    else if(r.error){ if(!(window.kdGateErr&&window.kdGateErr(r.error))) alert("Giriş başarısız: "+r.error); }
     else show(null);
   };
   g("gbtn").onclick=function(){ if(window.Android&&Android.googleLogin) Android.googleLogin(); };
@@ -245,7 +245,11 @@ html.kd main.typing .top,html.kd main.typing>.chips,html.kd main.typing #prog,ht
 </script>
 
 <style id="aistyle">
-#aibtn{font-size:14px;white-space:nowrap;padding-left:6px;padding-right:6px}
+#aifab{position:fixed;right:14px;bottom:calc(76px + env(safe-area-inset-bottom,0px));z-index:20;display:flex;flex-direction:column;align-items:center;gap:6px}
+#aifb{width:56px;height:56px;border-radius:50%;border:0;background:var(--accent);color:var(--accent-t);font-size:26px;line-height:1;padding:0;cursor:pointer;box-shadow:0 3px 10px rgba(0,0,0,.35)}
+#aifx{width:26px;height:26px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--text);font-size:16px;line-height:1;padding:0;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.25)}
+#ainotch{display:none;position:fixed;right:0;bottom:calc(92px + env(safe-area-inset-bottom,0px));z-index:20;width:22px;height:48px;border:0;border-radius:14px 0 0 14px;background:var(--accent);color:var(--accent-t);font-size:18px;line-height:1;padding:0;opacity:.6;align-items:center;justify-content:center;cursor:pointer}
+main.typing~#aifab,main.typing~#ainotch{display:none!important}
 #aipage{display:none;position:fixed;inset:0;z-index:85;background:var(--bg);color:var(--text);flex-direction:column;padding-top:env(safe-area-inset-top,0px);-webkit-user-select:text;user-select:text}
 #aihead{display:flex;align-items:center;gap:4px;padding:6px 8px;border-bottom:1px solid var(--line);flex:0 0 auto}
 #aihead b{font-size:19px;flex:1;margin-left:4px}
@@ -273,132 +277,21 @@ html.kd main.typing .top,html.kd main.typing>.chips,html.kd main.typing #prog,ht
 #aisend{flex:0 0 auto;min-height:44px;border:0;border-radius:12px;padding:0 16px;font-size:16px;font-weight:600;background:var(--accent);color:var(--accent-t);cursor:pointer}
 #aisend:disabled{opacity:.5}
 </style>
+<style id="glstyle">
+#glogin{position:fixed;inset:0;z-index:100;background:var(--bg);color:var(--text);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center;-webkit-user-select:none;user-select:none}
+#glogin .gt1{font-size:38px;font-weight:800;margin:0 0 8px}
+#glogin p{color:var(--muted);max-width:320px;margin:0 0 26px;line-height:1.55;font-size:16px}
+#glbtn{width:100%;max-width:320px;min-height:52px;border:0;border-radius:14px;background:var(--accent);color:var(--accent-t);font-size:17px;font-weight:700;cursor:pointer}
+#glbtn:disabled{opacity:.6}
+#glerr{color:var(--bad);font-weight:600;margin-top:16px;max-width:320px;min-height:22px;font-size:15px;line-height:1.4}
+</style>
+<div id="glogin"><div class="gt1">Kodla</div><p>Devam etmek için Google hesabınla giriş yap. İlerlemen hesabında saklanır, telefon değiştirsen de kaybolmaz.</p><button id="glbtn" type="button">Google ile giriş yap</button><div id="glerr" role="alert"></div></div>
+<div id="aifab"><button id="aifx" type="button" aria-label="Gizle">×</button><button id="aifb" type="button" aria-label="Yapay zeka">🤖</button></div>
+<button id="ainotch" type="button" aria-label="Yapay zekayı göster">‹</button>
 <div id="aipage">
   <div id="aihead">
     <button id="aiback" type="button" aria-label="Geri">←</button>
     <b>Yapay zeka</b>
     <button id="aiclr" type="button" aria-label="Sohbeti temizle">🗑</button>
     <button id="aikeyb" type="button" aria-label="API anahtarı">🔑</button>
-  </div>
-  <div id="aisetup">
-    <h3>Yapay zekayı aç</h3>
-    <p>Yapay zeka Google'ın Gemini'si ile çalışır. Kendi ücretsiz anahtarını alırsın, ücretsiz kullanımda genelde ödeme bilgisi istenmez.</p>
-    <ol>
-      <li>Aşağıdaki düğmeye bas, Google'ın sitesi açılır.</li>
-      <li>Google hesabınla giriş yap, anahtar oluştur ve kopyala.</li>
-      <li>Uygulamaya dön, anahtarı buraya yapıştır.</li>
-    </ol>
-    <button id="aiget" class="aib pri" type="button">API anahtarı al</button>
-    <input id="aikey" type="password" placeholder="Anahtarı buraya yapıştır" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
-    <button id="aisave" class="aib" type="button">Kaydet ve başla</button>
-    <button id="aicancel" class="aib" type="button" style="display:none">Vazgeç</button>
-    <button id="aidel" class="aib bad" type="button" style="display:none">Anahtarı sil</button>
-    <p class="sm">Anahtar yalnızca bu telefonda saklanır, yedek koduna ve hesabına girmez. Yazdıkların Google'a gönderilir. Ücretsiz kullanımda Google bunları ürünlerini geliştirmek için kullanabilir, bu yüzden kişisel bilgi yazma. Ücretsiz günlük limit dolarsa bir süre bekleyip tekrar denemen gerekir.</p>
-  </div>
-  <div id="aichat">
-    <div id="aimsgs"></div>
-    <div id="aichips"></div>
-    <div id="aiin">
-      <textarea id="aiti" rows="1" placeholder="Bir şey sor…" autocapitalize="sentences" spellcheck="false"></textarea>
-      <button id="aisend" type="button">Gönder</button>
-    </div>
-  </div>
-</div>
-<script>
-(function(){try{
-var $=function(i){return document.getElementById(i)};
-var MODELS=["gemini-3.5-flash-lite","gemini-3.8-flash","gemini-3.5-flash"],API="https://generativelanguage.googleapis.com/v1beta/models/",okM=null,hist=[],busy=false;
-var FENCE="\u0060\u0060\u0060";
-var SYS="Sen Kodla adlı Türkçe Python öğrenme uygulamasının yapay zeka öğretmenisin. Kullanıcı çoğunlukla yeni başlayan biri ve telefondan yazıyor; çocuk da olabilir, uygunsuz içerikten uzak dur.\nKurallar:\n- Türkçe, kısa ve sade yaz. Uzun paragraflardan kaçın.\n- Kullanıcı bir görevi çözmeye çalışıyorsa hazır çözümü hemen verme. Önce ipucu ver ya da yönlendirici bir soru sor. Birkaç denemeden sonra açıkça isterse çözümü göster ve nedenini anlat.\n- Hataları sade dille açıkla, hangi satırda olduğunu söyle.\n- Kod örneklerini üç ters tırnak ("+FENCE+") bloğu içinde ver.\n- Asıl işin Python öğretmek, ama kullanıcı başka bir konuda sohbet etmek isterse nazik ve kısa şekilde sohbet edebilirsin.\n- Aşağıdaki durum bilgisi uygulamadan otomatik geliyor; kullanıcı ders ya da kodundan bahsetmiyorsa bunu konuya zorla katma.";
-var CHIPS=[["Hatamı açıkla","Son hatamı sade bir dille açıkla ve nasıl düzelteceğimi ipucuyla göster. Çözümü hemen verme."],["İpucu ver","Bu görev için bir ipucu ver, çözümü söyleme."],["Kodumu incele","Kodumu incele: ne yanlış, ne iyi?"]];
-function KEY(){try{return localStorage.getItem("ai_key")||""}catch(e){return ""}}
-function tz(m){if(window.toast)window.toast(m)}
-function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}
-function fmt(t){return String(t).split(FENCE).map(function(p,i){
-  if(i%2){p=p.replace(/^[A-Za-z0-9_+#-]*\n/,"").replace(/\n+$/,"");return "<pre>"+(window.kodlaHl?window.kodlaHl(p):esc(p))+"</pre>"}
-  p=p.replace(/^\n+|\n+$/g,"");
-  return esc(p).replace(/`([^`\n]+)`/g,"<code>$1</code>").replace(/\*\*([^*\n]+)\*\*/g,"<b>$1</b>")}).join("")}
-function plain(h){var d=document.createElement("div");d.innerHTML=h||"";return d.textContent.trim()}
-function ctx(){try{
-  var L=LESSONS[cur],t=T(),code=($("code").value||"").slice(0,3000);
-  var s="Şu anki durum:\nDers: "+L.t+"\nGörev: "+plain(t.task)+"\nBeklenen çıktı:\n"+t.exp+"\nKullanıcının editördeki kodu:\n"+FENCE+"\n"+code+"\n"+FENCE;
-  if(typeof lastOut==="string"&&lastOut)s+="\nSon çıktı:\n"+lastOut.slice(0,800);
-  if(typeof lastErr==="string"&&lastErr)s+="\nSon hata:\n"+lastErr.slice(0,800);
-  return s}catch(e){return ""}}
-function add(cls,txt,isHtml){var d=document.createElement("div");d.className="aim "+cls;if(isHtml)d.innerHTML=txt;else d.textContent=txt;var m=$("aimsgs");m.appendChild(d);m.scrollTop=m.scrollHeight;return d}
-function welcome(){add("a","Merhaba! Python'da takıldığın yerde ya da başka bir konuda sorabilirsin. Bulunduğun dersi, kodunu ve son hatanı görebiliyorum.")}
-function getText(j){
-  var c=j&&j.candidates&&j.candidates[0];
-  if(!c||!c.content||!c.content.parts){var b=j&&j.promptFeedback&&j.promptFeedback.blockReason;return {err:b?"Bu mesaja cevap verilemedi (güvenlik filtresi). Başka şekilde sormayı dene.":"Boş cevap geldi. Tekrar dene."}}
-  var s=c.content.parts.filter(function(p){return p.text&&!p.thought}).map(function(p){return p.text}).join("");
-  return s.trim()?{text:s}:{err:"Boş cevap geldi. Tekrar dene."}}
-async function ask(){
-  var key=KEY(),c=hist.slice(-12);
-  while(c.length&&c[0].role!=="user")c.shift();
-  var body=JSON.stringify({systemInstruction:{parts:[{text:SYS+"\n\n"+ctx()}]},contents:c.map(function(m){return {role:m.role,parts:[{text:m.text}]}}),generationConfig:{maxOutputTokens:2048,temperature:0.7}});
-  var list=okM?[okM].concat(MODELS.filter(function(x){return x!==okM})):MODELS,last=null;
-  for(var i=0;i<list.length;i++){
-    var m=list[i],ac=window.AbortController?new AbortController():null,to=setTimeout(function(){if(ac)ac.abort()},45000),r,j;
-    try{
-      r=await fetch(API+m+":generateContent",{method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":key},body:body,signal:ac?ac.signal:undefined});
-      j=await r.json().catch(function(){return {}});
-    }catch(e){
-      clearTimeout(to);
-      last={msg:(e&&e.name==="AbortError")?"Cevap çok geç geldi. Tekrar dene.":"İnternete ulaşılamadı ya da istek engellendi. Bağlantını kontrol edip tekrar dene."};break}
-    clearTimeout(to);
-    if(r.ok){var t=getText(j);if(t.err){last={msg:t.err};break}okM=m;return t.text}
-    var em=(j&&j.error&&j.error.message)||"";
-    if(r.status===404||r.status===429||r.status>=500){
-      var nm=r.status===429?"Ücretsiz kullanım limitin doldu. Birkaç dakika bekle ya da yarın tekrar dene.":r.status===404?"Model bulunamadı ("+m+"). Uygulamanın güncellenmesi gerekebilir.":"Gemini şu an yoğun. Biraz sonra tekrar dene.";
-      if(!last||r.status===429)last={msg:nm};
-      continue}
-    if((r.status===400&&/API key/i.test(em))||r.status===401||r.status===403)throw {msg:"Anahtar geçersiz ya da izinsiz. Üstteki 🔑 düğmesinden yeni anahtar gir."};
-    throw {msg:"Hata ("+r.status+"): "+em.slice(0,160)}
-  }
-  throw last||{msg:"Bilinmeyen hata"};
-}
-function send(txt){
-  var ti=$("aiti"),text=(txt||ti.value).trim();
-  if(!text||busy)return;
-  if(!KEY()){showSetup();return}
-  busy=true;$("aisend").disabled=true;
-  add("u",text);hist.push({role:"user",text:text});
-  ti.value="";ti.style.height="44px";
-  var w=add("a","Düşünüyorum…");
-  ask().then(function(a){hist.push({role:"model",text:a});w.innerHTML=fmt(a);$("aimsgs").scrollTop=$("aimsgs").scrollHeight})
-  .catch(function(e){hist.pop();w.className="aim e";w.textContent=(e&&e.msg)||"Bir hata oldu. Tekrar dene.";ti.value=text})
-  .then(function(){busy=false;$("aisend").disabled=false})
-}
-function showSetup(){
-  var has=!!KEY();
-  $("aisetup").style.display="block";$("aichat").style.display="none";
-  $("aidel").style.display=has?"block":"none";$("aicancel").style.display=has?"block":"none";
-  $("aikey").value=""}
-function showChat(){
-  $("aisetup").style.display="none";$("aichat").style.display="flex";
-  if(!$("aimsgs").children.length)welcome();
-  var m=$("aimsgs");m.scrollTop=m.scrollHeight}
-function openAI(){$("aipage").style.display="flex";if(KEY())showChat();else showSetup()}
-function closeAI(){$("aipage").style.display="none";var a=document.activeElement;if(a&&a.blur)a.blur()}
-var hb=$("hintbtn");
-if(hb&&hb.parentNode){var b=document.createElement("button");b.id="aibtn";b.type="button";b.className="b alt";b.textContent="🤖 Yapay zeka";hb.parentNode.appendChild(b);b.onclick=openAI}
-CHIPS.forEach(function(c){var x=document.createElement("button");x.className="chip";x.type="button";x.textContent=c[0];x.onclick=function(){send(c[1])};$("aichips").appendChild(x)});
-$("aiback").onclick=closeAI;
-$("aikeyb").onclick=showSetup;
-$("aicancel").onclick=function(){showChat()};
-$("aiclr").onclick=function(){hist=[];$("aimsgs").innerHTML="";welcome()};
-$("aiget").onclick=function(){var u="https://aistudio.google.com/apikey";if(window.Android&&Android.openUrl)Android.openUrl(u);else window.open(u,"_blank")};
-$("aisave").onclick=function(){
-  var k=$("aikey").value.trim();
-  if(k.length<20||/\s/.test(k)){tz("Anahtar geçersiz görünüyor. Baştan sona kopyaladığından emin ol.");return}
-  try{localStorage.setItem("ai_key",k)}catch(e){tz("Anahtar kaydedilemedi");return}
-  okM=null;showChat();tz("Anahtar kaydedildi")};
-$("aidel").onclick=function(){try{localStorage.removeItem("ai_key")}catch(e){}hist=[];$("aimsgs").innerHTML="";okM=null;tz("Anahtar silindi");showSetup()};
-$("aisend").onclick=function(){send()};
-var ti=$("aiti");
-ti.addEventListener("input",function(){this.style.height="44px";this.style.height=Math.min(this.scrollHeight,120)+"px"});
-ti.addEventListener("keydown",function(e){if(e.key==="Enter"&&(e.ctrlKey||e.metaKey)){e.preventDefault();send()}});
-var ob=window.kodlaBack;
-window.kodlaBack=function(){var p=$("aipage");if(p&&p.style.display==="flex"){closeAI();return true}return ob?ob():false};
-}catch(er){console.error(er)}})();
-</script>
+  
