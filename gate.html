@@ -6,7 +6,7 @@
 <p>Ücretsiz bir Google AI Studio anahtarı gerekir. Anahtar yalnızca bu telefonda saklanır, yedeğe ve hesabına eklenmez.</p>
 <ol><li>Aşağıdaki düğmeyle siteyi aç, Google hesabınla gir.</li><li><b>Create API key</b> düğmesine bas.</li><li>Çıkan anahtarı kopyala, buraya yapıştır.</li></ol>
 <button id="aisite" class="aib" type="button">AI Studio'yu aç</button>
-<input id="aikey" type="text" placeholder="AIza ile başlayan anahtar" autocomplete="off" autocapitalize="off" spellcheck="false">
+<input id="aikey" type="text" placeholder="API anahtarını yapıştır" autocomplete="off" autocapitalize="off" spellcheck="false">
 <button id="aisave" class="aib pri" type="button">Kaydet</button>
 <button id="aidel" class="aib bad" type="button" style="display:none">Anahtarı sil</button>
 <div class="sm" id="aimsg"></div></div>
@@ -31,7 +31,7 @@ $("aifb").onclick=openP;$("aifx").onclick=function(){fab(false)};$("ainotch").on
 $("aiback").onclick=closeP;$("aikeyb").onclick=setup;
 $("aiclr").onclick=function(){hist=[];$("aimsgs").innerHTML="";chat()};
 $("aisite").onclick=function(){var u="https://aistudio.google.com/apikey";if(window.Android&&Android.openUrl)Android.openUrl(u);else window.open(u,"_blank")};
-$("aisave").onclick=function(){var v=$("aikey").value.trim();if(!/^AIza[\w-]{20,}$/.test(v)){$("aimsg").textContent="Anahtar geçersiz görünüyor. AIza ile başlamalı, boşluk olmamalı.";return}try{LS.setItem(KEY,v)}catch(e){}chat()};
+$("aisave").onclick=function(){var v=$("aikey").value.trim();if(!/^[\w.-]{20,}$/.test(v)){$("aimsg").textContent="Anahtar geçersiz görünüyor. Boşluk olmadan, tamamını yapıştırdığından emin ol.";return}try{LS.setItem(KEY,v)}catch(e){}chat()};
 $("aidel").onclick=function(){try{LS.removeItem(KEY)}catch(e){}hist=[];setup()};
 ["Bu dersi basitçe anlat","Kodumda hata var, bul","Bir ipucu ver","Örnek göster"].forEach(function(t){var b=document.createElement("button");b.className="chip";b.type="button";b.textContent=t;b.onclick=function(){send(t)};$("aichips").appendChild(b)});
 $("aiti").addEventListener("input",function(){this.style.height="auto";this.style.height=Math.min(120,this.scrollHeight)+"px"});
