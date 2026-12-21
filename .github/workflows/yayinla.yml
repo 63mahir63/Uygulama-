@@ -1,0 +1,21 @@
+name: Herkese yayinla
+on:
+  workflow_dispatch:
+    inputs:
+      build:
+        description: "Herkese acilacak build numarasi (ornek: 57)"
+        required: true
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Surumu herkese ac
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          BUILD: ${{ inputs.build }}
+        run: |
+          case "$BUILD" in ''|*[!0-9]*) echo "Gecersiz numara"; exit 1;; esac
+          gh release edit "build-$BUILD" --prerelease=false --latest
