@@ -39,6 +39,10 @@ public class MainActivity extends Activity {
     private String pendingText;
     private GoogleSignInClient gsc;
 
+    private void showWeb() {
+        if (web != null) web.setVisibility(android.view.View.VISIBLE);
+    }
+
     private String userJson(FirebaseUser u) {
         try {
             return new JSONObject().put("name", u.getDisplayName()).put("email", u.getEmail())
@@ -69,6 +73,10 @@ public class MainActivity extends Activity {
             } catch (Throwable e) {
                 return new JSONArray().put("").put(false).put(String.valueOf(e)).toString();
             }
+        }
+        @JavascriptInterface
+        public void ready() {
+            runOnUiThread(() -> showWeb());
         }
         @JavascriptInterface
         public String version() {
@@ -168,6 +176,9 @@ public class MainActivity extends Activity {
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
         web = new WebView(this);
+        web.setBackgroundColor(0xFF000000);
+        web.setVisibility(android.view.View.INVISIBLE);
+        new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(() -> showWeb(), 3500);
         WebSettings s = web.getSettings();
         s.setJavaScriptEnabled(true);
         s.setDomStorageEnabled(true);
@@ -259,4 +270,4 @@ public class MainActivity extends Activity {
             public void onReceiveValue(String v) { if (!"true".equals(v)) finish(); }
         });
     }
-            }
+}
