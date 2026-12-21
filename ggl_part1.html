@@ -1,0 +1,279 @@
+<style id="kdstyle">
+#gbox{position:relative;margin-left:8px;flex:0 0 auto;z-index:5}
+#gav{width:40px;height:40px;border-radius:50%;overflow:hidden;padding:0;background:var(--accent);color:var(--accent-t);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:18px;border:2px solid var(--line);cursor:pointer}
+#gpage{display:none;position:fixed;inset:0;z-index:80;background:var(--bg);color:var(--text);flex-direction:column;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+#ghead{display:flex;align-items:center;gap:6px;padding:6px 10px;border-bottom:1px solid var(--line);flex:0 0 auto}
+#ghead b{font-size:20px}
+#gback{width:44px;height:44px;border:0;background:none;color:var(--text);font-size:26px;cursor:pointer}
+#gbody{flex:1 1 auto;min-height:0;overflow-y:auto;padding:14px 14px 28px;max-width:640px;width:100%;margin:0 auto}
+#gpage .gsec{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
+#gpage .gt{font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.6px;margin-bottom:6px}
+#gpage .gl{font-size:14px;color:var(--muted);margin:4px 0}
+#gcard{text-align:center}
+#gav2{width:76px;height:76px;border-radius:50%;overflow:hidden;background:var(--accent);color:var(--accent-t);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:32px;border:2px solid var(--line);margin:0 auto 10px}
+#gname{font-weight:700;font-size:20px}
+.gbar{height:8px;background:var(--line);border-radius:99px;overflow:hidden;margin:8px 0}
+.gbar i{display:block;height:100%;width:0;background:var(--ok);transition:width .3s}
+#gpage .gb{display:block;width:100%;margin:8px 0 0;padding:13px 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--text);font-size:16px;text-align:left;cursor:pointer}
+#gpage #gbtn{text-align:center;font-weight:600;background:var(--accent);color:var(--accent-t);border-color:var(--accent)}
+#gpage #gout{color:var(--bad);font-weight:600}
+#bkov{display:none;position:fixed;inset:0;z-index:95;background:rgba(0,0,0,.6);align-items:center;justify-content:center;padding:16px}
+#bkov .card{width:100%;max-width:520px;margin:0}
+#kseg{display:none}
+#lbody .kex{font-size:12px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--muted);margin:12px 0 -2px}
+html.kd,html.kd body{height:100%;overflow:hidden}
+html.kd main{height:100%;display:flex;flex-direction:column;padding:10px 12px}
+html.kd .top{flex:0 0 auto;margin-bottom:6px}
+html.kd main>.chips{flex:0 0 auto;margin-bottom:4px;padding-bottom:0}
+html.kd #lessonView{flex:1 1 auto;min-height:0;display:flex;flex-direction:column}
+html.kd #lessonView>*{flex:0 0 auto}
+html.kd #prog{margin:0 0 3px}
+html.kd .bar{margin-bottom:6px;height:6px}
+html.kd #chips{margin-bottom:6px;padding-bottom:2px}
+html.kd #lessonView>section.card{display:none;flex:1 1 auto;min-height:0;margin-bottom:6px;overflow-y:auto}
+html.kd main[data-pane="ders"] #lessonView>section.k1{display:block}
+html.kd main[data-pane="kod"] #lessonView>section.k2{display:flex;flex-direction:column;overflow:hidden}
+html.kd .k2 #ktask{flex:0 0 auto;font-size:14px;max-height:3.6em;overflow-y:auto;margin-bottom:6px;color:var(--muted)}
+html.kd .k2 #syms{flex:0 0 auto}
+html.kd .k2 #code{flex:1 1 auto;min-height:90px;resize:none}
+html.kd .k2 .btns{flex:0 0 auto}
+html.kd .k2 .lbl{flex:0 0 auto;margin:8px 0 2px}
+html.kd .k2 #out{flex:0 0 auto;max-height:22vh;overflow:auto;margin:4px 0}
+html.kd .k2 #fb{flex:0 0 auto}
+html.kd .k2 #hint{flex:0 0 auto;max-height:18vh;overflow-y:auto}
+html.kd #lessonView>.btns{margin:0 0 6px}
+html.kd #fin{margin-bottom:6px;padding:8px;font-size:14px}
+html.kd #kseg{display:flex;gap:8px;margin-top:2px}
+#kseg button{flex:1;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--text);font-size:16px;font-weight:600;cursor:pointer}
+#kseg button.on{background:var(--accent);color:var(--accent-t);border-color:var(--accent)}
+html.kd main.typing .top,html.kd main.typing>.chips,html.kd main.typing #prog,html.kd main.typing .bar,html.kd main.typing #chips{display:none}
+</style>
+<div id="gbox">
+  <button id="gav" type="button" aria-label="Profil">👤</button>
+</div>
+<div id="gpage">
+  <div id="ghead"><button id="gback" type="button" aria-label="Geri">←</button><b>Profil</b></div>
+  <div id="gbody">
+    <div class="gsec" id="gcard">
+      <div id="gav2">👤</div>
+      <div id="gin" style="display:none">
+        <div id="gname"></div>
+        <div id="gmail" class="gl" style="overflow-wrap:anywhere"></div>
+      </div>
+      <div id="gouted">
+        <div class="gl">Giriş yaparsan ilerlemen hesabında saklanır, telefon değiştirsen de kaybolmaz.</div>
+        <button id="gbtn" class="gb" type="button">Google ile giriş</button>
+      </div>
+    </div>
+    <div class="gsec">
+      <div class="gt">İlerleme</div>
+      <div id="gprog" class="gl"></div>
+      <div class="gbar"><i id="gbarfill"></i></div>
+      <div id="gcloud" class="gl"></div>
+    </div>
+    <div class="gsec">
+      <div class="gt">Ayarlar</div>
+      <div id="gset"></div>
+    </div>
+    <div class="gsec">
+      <div class="gt">Hesap ve veri</div>
+      <div id="gacc"></div>
+      <button id="gout" class="gb" type="button" style="display:none">Çıkış yap</button>
+    </div>
+    <!-- Yeni özellikler için buraya yeni bir <div class="gsec"> bölümü eklenir -->
+  </div>
+</div>
+<script>
+(function(){
+  var g=function(i){return document.getElementById(i)},A=window.Android,LS=localStorage;
+  var root=document.documentElement,main=document.querySelector("main"),lv=g("lessonView"),top0=document.querySelector(".top");
+  var SY={"kodla-done":1,"kodla-td":1,"kodla-miss":1},cur=null,sup=false,pt=0;
+  function num(k){return +LS.getItem(k)||0}
+  function raw(k,v){sup=true;try{LS.setItem(k,v)}catch(e){}sup=false}
+  function snap(){var o={};for(var k in SY){var v=LS.getItem(k);if(v!==null)o[k]=v}return o}
+  function cnt(k){try{return Object.keys(JSON.parse(LS.getItem(k)||"{}")).length}catch(e){return 0}}
+  function hasProg(){return cnt("kodla-done")+cnt("kodla-td")>0}
+  function uni(a,b){var x={},y={};try{x=JSON.parse(a||"{}")}catch(e){}try{y=JSON.parse(b||"{}")}catch(e){}for(var k in y)x[k]=y[k];return JSON.stringify(x)}
+  function setCs(t){var c=g("gcloud");if(c)c.textContent=t}
+
+  /* ---- Bulut eşitleme ---- */
+  function sched(){if(!cur||!A||!A.cloudPush)return;clearTimeout(pt);pt=setTimeout(push,10000)}
+  function push(){if(!cur||!A||!A.cloudPush)return;var d=JSON.stringify(snap());if(d.length>900000)return;setCs("Kaydediliyor… (internet gerekir)");A.cloudPush(d,String(num("kodla-lt")||Date.now()))}
+  function pull(){if(cur&&A&&A.cloudPull){setCs("Hesapla eşitleniyor…");A.cloudPull()}}
+  function bump(k){if(sup||!SY[k])return;sup=true;try{LS.setItem("kodla-lt",String(Date.now()))}catch(e){}sup=false;sched()}
+  var si=Storage.prototype.setItem,ri=Storage.prototype.removeItem;
+  Storage.prototype.setItem=function(k,v){si.call(this,k,v);if(this===LS)bump(k)};
+  Storage.prototype.removeItem=function(k){ri.call(this,k);if(this===LS)bump(k)};
+  function apply(o,t,lt){sup=true;try{for(var k in SY){if(o[k]!==undefined)LS.setItem(k,o[k]);else LS.removeItem(k)}LS.setItem("kodla-st",String(t));LS.setItem("kodla-lt",String(lt))}catch(e){}sup=false;location.reload()}
+  window.onCloud=function(r){
+    if(r.error){setCs("Bulut hatası, sonra tekrar denenecek");if(window.toast)toast("Bulut: "+String(r.error).slice(0,80));return}
+    if(r.pushed){raw("kodla-st",String(r.pushed));setCs("Hesabına kaydedildi ✓");return}
+    if(!r.pull)return;
+    var lt=num("kodla-lt");
+    if(!lt&&hasProg()){lt=Date.now();raw("kodla-lt",String(lt))}
+    if(!r.exists){if(lt)push();else setCs("Hazır ✓");return}
+    var c={};try{c=JSON.parse(r.data)||{}}catch(e){return}
+    var ct=+r.t||0;
+    if(!LS.getItem("kodla-st")&&hasProg()){
+      c["kodla-done"]=uni(c["kodla-done"],LS.getItem("kodla-done"));
+      c["kodla-td"]=uni(c["kodla-td"],LS.getItem("kodla-td"));
+      apply(c,ct,Date.now());return}
+    if(ct>lt)apply(c,ct,ct);
+    else if(lt>ct)push();
+    else setCs("Hesabına kaydedildi ✓");
+  };
+
+  /* ---- Profil ---- */
+  function show(u){
+    clearTimeout(pt);cur=u||null;
+    g("gin").style.display=u?"block":"none";
+    g("gouted").style.display=u?"none":"block";
+    g("gout").style.display=u?"block":"none";
+    if(u){
+      g("gname").textContent=u.name||"Kullanıcı";
+      g("gmail").textContent=u.email||"";
+      fillAv(g("gav"),u);fillAv(g("gav2"),u);
+      var pu=LS.getItem("kodla-uid");
+      if(pu&&pu!==u.uid){
+        /* Başka hesap girdi: eski hesabın ilerlemesi bu hesaba karışmasın */
+        sup=true;
+        try{["kodla-done","kodla-td","kodla-miss","kodla-lt","kodla-st"].forEach(function(k){LS.removeItem(k)});LS.setItem("kodla-uid",u.uid)}catch(e){}
+        sup=false;location.reload();return;
+      }
+      if(!pu)raw("kodla-uid",u.uid);
+      pull();
+    }else{
+      fillAv(g("gav"),null);fillAv(g("gav2"),null);
+    }
+  }
+  function fillAv(el,u){
+    el.textContent=u?(u.name||"?").charAt(0).toUpperCase():"👤";
+    if(u&&u.photo&&u.photo!=="null"){
+      var im=new Image();
+      im.style.cssText="width:100%;height:100%;object-fit:cover";
+      im.onload=function(){el.textContent="";el.appendChild(im)};
+      im.src=u.photo;
+    }
+  }
+  window.onGoogleLogin=function(r){
+    if(r.user) show(r.user);
+    else if(r.error){ if(!(window.kdGateErr&&window.kdGateErr(r.error))) alert("Giriş başarısız: "+r.error); }
+    else show(null);
+  };
+  g("gbtn").onclick=function(){ if(window.Android&&Android.googleLogin) Android.googleLogin(); };
+  g("gout").onclick=function(){ if(window.Android&&Android.googleLogout) Android.googleLogout(); };
+
+  /* ---- Yerleşim: üst çubuğa profil, Ders | Kod sayfaları ---- */
+  try{
+    if(!main||!lv||!top0)throw 0;
+    top0.appendChild(g("gbox"));
+    var themeBtn=null;
+    [].forEach.call(top0.querySelectorAll("button"),function(b){if(b.textContent==="◐"){themeBtn=b;b.style.display="none"}});
+
+    /* yedek penceresi */
+    var bkp=g("bkp"),ov=document.createElement("div");ov.id="bkov";
+    if(bkp){bkp.style.display="block";ov.appendChild(bkp);
+      var kb=document.createElement("button");kb.className="b alt";kb.textContent="Kapat";kb.style.cssText="width:100%;margin-top:10px";kb.onclick=function(){ov.style.display="none"};bkp.appendChild(kb)}
+    document.body.appendChild(ov);
+    ov.addEventListener("click",function(e){if(e.target===ov)ov.style.display="none"});
+    if(g("bkb"))g("bkb").parentNode.style.display="none";
+
+    /* ayar düğmeleri */
+    var gs=g("gset");
+    function mk(t,f){var b=document.createElement("button");b.className="gb";b.type="button";b.textContent=t;b.onclick=f;gs.appendChild(b);return b}
+    function thName(){var t="";try{t=LS.getItem("kodla-theme")||""}catch(e){}return t==="dark"?"koyu":t==="light"?"açık":"otomatik"}
+    var bTh=mk("",function(){if(themeBtn)themeBtn.click();bTh.textContent="Tema: "+thName()});
+    function fzBtn(){var r=null;[].forEach.call(document.querySelectorAll("#pmenu .pmp button"),function(b){if(/^Yazı boyutu/.test(b.textContent))r=b});return r}
+    var bFz=mk("",function(){var f=fzBtn();if(f)f.click();lab()});
+    mk("Yedekle / Geri yükle",function(){ov.style.display="flex"});
+    var rs=g("reset");if(rs){rs.className="gb";rs.style.cssText="";g("gacc").appendChild(rs)}
+    [].forEach.call(document.querySelectorAll("#lessonView>div"),function(d){if(d.querySelector&&!d.children.length&&/margin-bottom:32px/.test(d.getAttribute("style")||""))d.style.display="none"});
+    function lab(){bTh.textContent="Tema: "+thName();var f=fzBtn();bFz.textContent=f?f.textContent.replace(/^Yazı boyutu/,"Terminal yazı boyutu"):"Terminal yazı boyutu";}
+
+    /* profil sayfası aç/kapa */
+    var menu=g("gpage");
+    function closeMenu(){menu.style.display="none"}
+    function openMenu(){
+      lab();
+      var n=cnt("kodla-done"),tot=window.LESSONS?LESSONS.length:0;
+      g("gprog").textContent=n+"/"+tot+" ders tamamlandı";
+      g("gbarfill").style.width=(tot?n/tot*100:0)+"%";
+      if(!A||!A.cloudPush)g("gcloud").style.display="none";
+      menu.style.display="flex";g("gbody").scrollTop=0}
+    g("gav").onclick=openMenu;
+    g("gback").onclick=closeMenu;
+
+    /* sayfalar */
+    var secs=[].filter.call(lv.children,function(c){return c.tagName==="SECTION"&&/\bcard\b/.test(c.className)});
+    if(secs.length<2)throw 0;
+    secs[0].classList.add("k1");secs[1].classList.add("k2");
+    var kt=document.createElement("div");kt.id="ktask";secs[1].insertBefore(kt,secs[1].firstChild);
+    var seg=document.createElement("div");seg.id="kseg";
+    seg.innerHTML='<button type="button" data-p="ders">Ders</button><button type="button" data-p="kod">Kod</button>';
+    lv.appendChild(seg);
+    function setPane(p){main.setAttribute("data-pane",p);if(p!=="kod")main.classList.remove("typing");[].forEach.call(seg.children,function(b){b.className=b.getAttribute("data-p")===p?"on":""})}
+    seg.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("button");if(b)setPane(b.getAttribute("data-p"))});
+    var r0=render;
+    function ex(){
+      [].forEach.call(document.querySelectorAll("#lbody button"),function(b){if(/Editöre aktar/.test(b.textContent))b.remove()});
+      [].forEach.call(document.querySelectorAll("#lbody pre"),function(p){var q=p.previousElementSibling;if(!q||!/\bkex\b/.test(q.className)){var d=document.createElement("div");d.className="kex";d.textContent="Örnek (görev değil)";p.parentNode.insertBefore(d,p)}});
+    }
+    render=function(){r0();ex();kt.innerHTML="<b>Görev:</b> "+g("ltask").innerHTML;setPane("ders")};
+    setPane("ders");
+    root.classList.add("kd");
+    render();
+
+    /* klavye açılınca (pencere küçülünce) üst kısım gizlensin, Ders | Kod düğmeleri kalsın */
+    var H0=window.innerHeight,W0=window.innerWidth;
+    function kbd(){
+      if(window.innerWidth!==W0){W0=window.innerWidth;H0=window.innerHeight}
+      if(window.innerHeight>H0)H0=window.innerHeight;
+      main.classList.toggle("typing",window.innerHeight<H0*0.78&&main.getAttribute("data-pane")==="kod");
+    }
+    window.addEventListener("resize",kbd);
+
+    /* Android geri tuşu: önce profil menüsü ve yedek penceresi */
+    var ob=window.kodlaBack;
+    window.kodlaBack=function(){
+      if(ov.style.display==="flex"){ov.style.display="none";return true}
+      if(menu.style.display==="flex"){closeMenu();return true}
+      return ob?ob():false};
+  }catch(er){if(er)console.error(er)}
+
+  try{var u=window.Android&&Android.currentUser(); if(u) show(JSON.parse(u));}catch(e){}
+})();
+</script>
+
+<style id="aistyle">
+#aifab{position:fixed;right:14px;bottom:calc(76px + env(safe-area-inset-bottom,0px));z-index:20;display:flex;flex-direction:column;align-items:center;gap:6px}
+#aifb{width:56px;height:56px;border-radius:50%;border:0;background:var(--accent);color:var(--accent-t);font-size:26px;line-height:1;padding:0;cursor:pointer;box-shadow:0 3px 10px rgba(0,0,0,.35)}
+#aifx{width:26px;height:26px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--text);font-size:16px;line-height:1;padding:0;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.25)}
+#ainotch{display:none;position:fixed;right:0;bottom:calc(92px + env(safe-area-inset-bottom,0px));z-index:20;width:22px;height:48px;border:0;border-radius:14px 0 0 14px;background:var(--accent);color:var(--accent-t);font-size:18px;line-height:1;padding:0;opacity:.6;align-items:center;justify-content:center;cursor:pointer}
+main.typing~#aifab,main.typing~#ainotch{display:none!important}
+#aipage{display:none;position:fixed;inset:0;z-index:85;background:var(--bg);color:var(--text);flex-direction:column;padding-top:env(safe-area-inset-top,0px);-webkit-user-select:text;user-select:text}
+#aihead{display:flex;align-items:center;gap:4px;padding:6px 8px;border-bottom:1px solid var(--line);flex:0 0 auto}
+#aihead b{font-size:19px;flex:1;margin-left:4px}
+#aihead button{width:44px;height:44px;border:0;background:none;color:var(--text);font-size:22px;cursor:pointer}
+#aisetup{display:none;flex:1 1 auto;min-height:0;overflow-y:auto;padding:16px 16px 28px;max-width:640px;width:100%;margin:0 auto}
+#aisetup h3{margin:0 0 8px;font-size:20px}
+#aisetup p,#aisetup li{font-size:15px;line-height:1.6}
+#aisetup ol{padding-left:20px;margin:8px 0}
+#aisetup .sm{font-size:13px;color:var(--muted);margin-top:14px}
+.aib{display:block;width:100%;margin:10px 0 0;padding:14px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--text);font-size:16px;font-weight:600;cursor:pointer;min-height:48px}
+.aib.pri{background:var(--accent);color:var(--accent-t);border-color:var(--accent)}
+.aib.bad{color:var(--bad)}
+#aikey{display:block;width:100%;padding:12px;font-size:16px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--text);margin-top:10px;-webkit-user-select:text;user-select:text}
+#aichat{display:none;flex:1 1 auto;min-height:0;flex-direction:column}
+#aimsgs{flex:1 1 auto;min-height:0;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:10px;max-width:640px;width:100%;margin:0 auto;-webkit-touch-callout:default}
+.aim{max-width:90%;padding:10px 12px;border-radius:16px;font-size:16px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}
+.aim.u{align-self:flex-end;background:var(--accent);color:var(--accent-t);border-bottom-right-radius:4px}
+.aim.a{align-self:flex-start;background:var(--card);border:1px solid var(--line);border-bottom-left-radius:4px}
+.aim.e{align-self:flex-start;background:var(--line);border-left:4px solid var(--bad)}
+.aim pre{margin:6px 0;font-size:14px;white-space:pre-wrap}
+#aichips{display:flex;gap:8px;overflow-x:auto;padding:6px 12px 0;flex:0 0 auto}
+#aiin{display:flex;gap:8px;padding:8px 12px calc(8px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);flex:0 0 auto;align-items:flex-end;margin-top:6px}
+#aiti{flex:1;width:auto;min-width:0;min-height:44px;height:44px;max-height:120px;resize:none;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--text);font:16px/1.4 system-ui,-apple-system,sans-serif;padding:10px 12px}
+#aiti:focus{outline:none;border-color:var(--accent)}
+#aisend{flex:0 0 auto;min-height:44px;border:0;border-radius:12px;padding:0 16px;font-size:16px;font-weight:600;background:var(--accent);color:var(--accent-t);cursor:pointer}
+#aisend:disabled{opacity:.5}
+</style>
