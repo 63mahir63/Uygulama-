@@ -57,6 +57,17 @@ jobs:
                   s=s[:a]+s[b+9:]
           j=open("upd.js",encoding="utf-8").read()
           gg=open("ggl.html",encoding="utf-8").read()
+          g1=gg.find("<!--GATE-START-->")
+          g2=gg.find("<!--GATE-END-->")
+          if g1!=-1 and g2>g1:
+              pre=gg[g1+17:g2]
+              gg=gg[:g1]+gg[g2+15:]
+              k=s.find("<body")
+              k=s.find(">",k)+1 if k!=-1 else -1
+              if k>0:
+                  s=s[:k]+pre+s[k:]
+              else:
+                  gg=pre+gg
           i=s.rfind("</body>")
           if i==-1:
               i=len(s)
@@ -163,6 +174,7 @@ jobs:
         with:
           tag_name: build-${{ github.run_number }}
           name: Kodla build ${{ github.run_number }}
+          prerelease: true
           files: android/app/build/outputs/apk/release/app-release.apk
 
 
