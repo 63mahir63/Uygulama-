@@ -36,19 +36,25 @@ $("aidel").onclick=function(){try{LS.removeItem(KEY)}catch(e){}hist=[];setup()};
 ["Bu dersi basitçe anlat","Kodumda hata var, bul","Bir ipucu ver","Örnek göster"].forEach(function(t){var b=document.createElement("button");b.className="chip";b.type="button";b.textContent=t;b.onclick=function(){send(t)};$("aichips").appendChild(b)});
 $("aiti").addEventListener("input",function(){this.style.height="auto";this.style.height=Math.min(120,this.scrollHeight)+"px"});
 $("aisend").onclick=function(){send($("aiti").value)};
+var MODELS=["gemini-flash-lite-latest","gemini-flash-latest"];
+function ask(k,body,n){var ac=new AbortController(),tm=setTimeout(function(){ac.abort()},40000);
+  return fetch("https://generativelanguage.googleapis.com/v1beta/models/"+MODELS[n]+":generateContent",{method:"POST",signal:ac.signal,headers:{"Content-Type":"application/json","x-goog-api-key":k},body:JSON.stringify(body)})
+  .then(function(r){return r.json().catch(function(){return {}}).then(function(j){clearTimeout(tm);
+    if(!r.ok&&n<MODELS.length-1&&r.status!==401&&r.status!==403)return ask(k,body,n+1);
+    return {r:r,j:j}})})}
 function send(t){
   t=(t||"").trim();if(!t||busy)return;var k=gk();if(!k){setup();return}
   add("u",t);$("aiti").value="";$("aiti").style.height="44px";busy=true;$("aisend").disabled=true;
   var w=add("a","…");hist.push({role:"user",parts:[{text:t}]});
   function fail(m){hist.pop();w.className="aim e";fill(w,m)}
-  fetch("https://generativelanguage.googleapis.com/v1beta/models/"+MODEL+":generateContent",{method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":k},
-    body:JSON.stringify({systemInstruction:{parts:[{text:SYS+"\n\n"+ctx()}]},contents:hist.slice(-12)})})
-  .then(function(r){return r.json().catch(function(){return {}}).then(function(j){
-    if(!r.ok){var s=r.status;fail(s===400||s===403?"Anahtar geçersiz ya da izinsiz olabilir. Üstteki 🔑 ile değiştir.":s===429?"Çok sık istek gönderildi, biraz bekleyip tekrar dene.":"Hata ("+s+"): "+String((j.error&&j.error.message)||"bilinmiyor").slice(0,160));return}
+  ask(k,{systemInstruction:{parts:[{text:SYS+"\n\n"+ctx()}]},contents:hist.slice(-12)},0)
+  .then(function(o){var r=o.r,j=o.j;
+    if(!r.ok){var s=r.status,d=String((j.error&&j.error.message)||"bilinmiyor").slice(0,200);
+      fail("Hata ("+s+"): "+d+(s===429?"\nÜcretsiz kota dolmuş olabilir, biraz bekle.":/API key/i.test(d)?"\nÜstteki 🔑 ile anahtarı kontrol et.":""));return}
     var c=j.candidates&&j.candidates[0],x=c&&c.content&&c.content.parts?c.content.parts.map(function(p){return p.text||""}).join(""):"";
-    if(!x){fail("Cevap alınamadı, soruyu değiştirip tekrar dene.");return}
-    hist.push({role:"model",parts:[{text:x}]});fill(w,x)})})
-  .catch(function(){fail("Bağlanamadı. İnternet bağlantını kontrol et.")})
+    if(!x){fail("Cevap alınamadı"+(c&&c.finishReason?" ("+c.finishReason+")":"")+(j.promptFeedback&&j.promptFeedback.blockReason?" ("+j.promptFeedback.blockReason+")":"")+". Soruyu değiştirip tekrar dene.");return}
+    hist.push({role:"model",parts:[{text:x}]});fill(w,x)})
+  .catch(function(e){fail(e&&e.name==="AbortError"?"Cevap çok geç geldi (40 sn). Tekrar dene.":"Bağlanamadı. İnternet bağlantını kontrol et.")})
   .then(function(){busy=false;$("aisend").disabled=false;var m=$("aimsgs");m.scrollTop=m.scrollHeight})}
 var ob=window.kodlaBack;window.kodlaBack=function(){if($("aipage").style.display==="flex"){closeP();return true}return ob?ob():false};
 })();
