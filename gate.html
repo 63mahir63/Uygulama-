@@ -1,0 +1,38 @@
+<!--GATE-START--><style id="glstyle">
+#glogin{position:fixed;inset:0;z-index:100;background:var(--bg);color:var(--text);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center;-webkit-user-select:none;user-select:none}
+#glogin .gt1{font-size:38px;font-weight:800;margin:0 0 8px}
+#glogin p{color:var(--muted);max-width:320px;margin:0 0 26px;line-height:1.55;font-size:16px}
+#glbtn{width:100%;max-width:320px;min-height:52px;border:0;border-radius:14px;background:var(--accent);color:var(--accent-t);font-size:17px;font-weight:700;cursor:pointer}
+#glbtn:disabled{opacity:.6}
+#glerr{color:var(--bad);font-weight:600;margin-top:16px;max-width:320px;min-height:22px;font-size:15px;line-height:1.4}
+</style>
+<div id="glogin"><div class="gt1">Kodla</div><p>Devam etmek için Google hesabınla giriş yap. İlerlemen hesabında saklanır, telefon değiştirsen de kaybolmaz.</p><button id="glbtn" type="button">Google ile giriş yap</button><div id="glerr" role="alert"></div></div>
+<script>
+(function(){
+var A=window.Android,g=document.getElementById("glogin"),b=document.getElementById("glbtn"),e=document.getElementById("glerr"),tm,apk=!!(A&&A.googleLogin);
+function usr(){try{var u=A&&A.currentUser&&A.currentUser();return u?JSON.parse(u):null}catch(x){return null}}
+function hide(){g.style.display="none"}
+function idle(){clearTimeout(tm);b.disabled=false;b.textContent="Google ile giriş yap"}
+function showG(){e.textContent="";idle();g.style.display="flex"}
+window.kdGate={visible:function(){return g.style.display!=="none"},set:function(u){if(!apk)return;if(u)hide();else showG()},idle:idle};
+window.kdGateErr=function(m){
+  if(g.style.display==="none")return false;
+  idle();m=String(m);
+  if(/12501/.test(m))e.textContent="Giriş iptal edildi.";
+  else if(/\b10\b/.test(m))e.textContent="Giriş başarısız (kod 10): uygulamanın imza anahtarı Firebase'deki SHA-1 ile eşleşmiyor.";
+  else if(/\b12500\b/.test(m))e.textContent="Giriş başarısız (kod 12500): Firebase'de destek e-postası ve Google girişi ayarını kontrol et.";
+  else e.textContent="Giriş başarısız: "+m;
+  return true};
+/* Uygulama açılırken: tarayıcıdaysa ya da zaten girişliyse kapıyı hemen kapat (ders ekranı yanıp sönmesin) */
+if(!apk||usr())hide();
+b.onclick=function(){
+  e.textContent="";b.disabled=true;b.textContent="Açılıyor…";
+  clearTimeout(tm);tm=setTimeout(idle,60000);
+  try{A.googleLogin()}catch(x){idle();e.textContent="Giriş başlatılamadı: "+x}};
+/* Profil betiği onGoogleLogin'i sonradan tanımlar; yüklenince sarmalayıp giriş başarılıysa kapıyı kapat */
+function wrap(){var o=window.onGoogleLogin;if(typeof o!=="function"||o.__g)return;
+  var w=function(r){if(r&&r.user)hide();else if(r&&!r.error&&apk)showG();return o.apply(this,arguments)};
+  w.__g=1;window.onGoogleLogin=w}
+window.addEventListener("load",wrap);
+})();
+</script><!--GATE-END-->
