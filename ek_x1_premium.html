@@ -1,0 +1,114 @@
+<style id="kprem-css">
+:root{--i-lock:url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='black'%20stroke-width='2.4'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Crect%20x='4'%20y='10.5'%20width='16'%20height='10.5'%20rx='2.6'/%3E%3Cpath%20d='M8%2010.5V7.5a4%204%200%200%201%208%200v3'/%3E%3C/svg%3E");--i-lockc:url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='%235b5bf5'%20stroke-width='2.6'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Crect%20x='4'%20y='10.5'%20width='16'%20height='10.5'%20rx='2.6'/%3E%3Cpath%20d='M8%2010.5V7.5a4%204%200%200%201%208%200v3'/%3E%3C/svg%3E");--i-crown:url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='black'%20stroke-width='2.2'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Cpath%20d='M3%208l4.5%204L12%204l4.5%208L21%208l-2%2012H5z'/%3E%3C/svg%3E");}
+#kprem,#kadm{display:none;position:fixed;inset:0;background:var(--bg);color:var(--text);flex-direction:column;padding-top:env(safe-area-inset-top,0px);-webkit-user-select:text;user-select:text}
+#kprem{z-index:88}#kadm{z-index:89}
+.khd{display:flex;align-items:center;gap:6px;padding:6px 8px;background:var(--card);border-bottom:1px solid var(--line);flex:0 0 auto}
+.khd b{flex:1;font-size:18px;font-weight:800;letter-spacing:-.01em;margin-left:4px}
+.khd button{width:44px;height:44px;border:0;background:none;color:var(--text);font-size:22px;border-radius:12px;cursor:pointer}
+.kbd{flex:1 1 auto;min-height:0;overflow-y:auto;padding:16px 16px 32px;max-width:640px;width:100%;margin:0 auto}
+.kph{text-align:center;color:#fff;border-radius:26px;padding:26px 20px;background:radial-gradient(90% 70% at 20% 0,rgba(255,255,255,.24),transparent 60%),var(--grad);box-shadow:0 18px 40px rgba(91,91,245,.4);margin-bottom:16px}
+.kcr{position:relative;width:64px;height:64px;margin:0 auto 14px;border-radius:20px;background:rgba(255,255,255,.2)}
+.kcr::before{content:"";position:absolute;inset:0;margin:auto;width:34px;height:34px;background:#fff;-webkit-mask:var(--i-crown) center/contain no-repeat;mask:var(--i-crown) center/contain no-repeat}
+.kph h2{margin:0 0 6px;font-size:24px;font-weight:800;letter-spacing:-.02em}
+.kph p{margin:0;opacity:.94;line-height:1.55;font-size:15px}
+.kpc{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;margin-bottom:14px;box-shadow:var(--sh);line-height:1.6}
+.kpc h3{margin:0 0 8px;font-size:17px;font-weight:800}
+.kpc p{margin:0 0 10px}
+.kst{list-style:none;margin:0;padding:0;counter-reset:s}
+.kst li{display:flex;gap:12px;align-items:flex-start;padding:7px 0;counter-increment:s;font-size:15px}
+.kst li::before{content:counter(s);flex:none;width:26px;height:26px;border-radius:50%;background:var(--grad);color:#fff;font-weight:800;font-size:13px;display:flex;align-items:center;justify-content:center}
+.kpi{display:block;width:100%;padding:13px 14px;font-size:16px;border-radius:14px;border:1px solid var(--line);background:var(--bg);color:var(--text);margin:8px 0 12px;-webkit-user-select:text;user-select:text}
+.kpm{font-size:14px;color:var(--bad);margin-top:8px;line-height:1.45}
+.kpl{background:var(--soft);color:var(--accent-x);border-radius:12px;padding:10px 12px;font-size:14px;font-weight:600;overflow-wrap:anywhere;margin-bottom:12px}
+.kbadge{display:inline-block;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:700;white-space:nowrap}
+.kbadge.pending{background:rgba(245,158,11,.16);color:#d97706}.kbadge.approved{background:rgba(18,165,102,.15);color:var(--ok)}.kbadge.rejected{background:rgba(229,72,61,.12);color:var(--bad)}
+.plkc{text-align:center;padding:14px 0 6px}
+.plkc .lk{position:relative;width:76px;height:76px;margin:6px auto 18px;border-radius:26px;background:var(--grad);box-shadow:var(--shb)}
+.plkc .lk::before{content:"";position:absolute;inset:0;margin:auto;width:36px;height:36px;background:#fff;-webkit-mask:var(--i-lock) center/contain no-repeat;mask:var(--i-lock) center/contain no-repeat}
+.plkc h3{margin:0 0 8px;font-size:20px;font-weight:800}
+.plkc p{margin:0 auto 20px;max-width:320px;color:var(--muted);line-height:1.6;font-size:15px}
+main.plock #lessonView .task,html.kd main.plock #kseg{display:none}
+#chips .chip.plk::before{content:"";display:inline-block;width:12px;height:12px;margin-right:6px;vertical-align:-1px;background:currentColor;opacity:.75;-webkit-mask:var(--i-lock) center/contain no-repeat;mask:var(--i-lock) center/contain no-repeat}
+html.nprem #aifb::after{content:"";position:absolute;right:-3px;top:-3px;width:22px;height:22px;border-radius:50%;background:#fff var(--i-lockc) center/12px no-repeat;box-shadow:0 2px 8px rgba(0,0,0,.3)}
+#kpopen::before,#kpadm2::before{content:"";flex:none;width:20px;height:20px;background:var(--accent-x);-webkit-mask:var(--m) center/contain no-repeat;mask:var(--m) center/contain no-repeat}
+#kpopen{--m:var(--i-crown)}#kpadm2{--m:var(--i-key)}
+#kuid{overflow-wrap:anywhere;font-family:ui-monospace,Menlo,monospace;font-size:12.5px;color:var(--text);text-decoration:underline dotted}
+#kprem .b,.plkc .b{display:block;width:100%}
+.kck{list-style:none;margin:0;padding:0}
+.kck li{display:flex;gap:12px;align-items:center;padding:7px 0;font-weight:600;font-size:15px}
+.kck li::before{content:"";flex:none;width:24px;height:24px;border-radius:50%;background:var(--i-checkw) center/12px no-repeat,var(--ok)}
+</style>
+<div id="kprem"><div class="khd"><button id="kprb" type="button" aria-label="Geri">←</button><b>Premium</b></div><div class="kbd" id="kprbody"></div></div>
+<script>
+(function(){try{
+var $=function(i){return document.getElementById(i)},LS=localStorage,FREE=13,K="kd_prem",A=window.Android,P={s:"none",link:"",note:"",admin:false,err:""},was,edit=false;
+function usr(){try{var u=A&&A.currentUser&&A.currentUser();return u?JSON.parse(u):null}catch(e){return null}}
+try{var u0=usr(),c0=JSON.parse(LS.getItem(K)||"null");if(u0&&c0&&c0.u===u0.uid){P.s=c0.s||"none";P.link=c0.l||"";P.note=c0.n||"";P.admin=!!c0.a}}catch(e){}
+function save(){var u=usr();if(u)try{LS.setItem(K,JSON.stringify({u:u.uid,s:P.s,l:P.link,n:P.note,a:P.admin}))}catch(e){}}
+function isPrem(){return P.s==="approved"||P.admin}
+function locked(i){return !isPrem()&&i>=FREE}
+was=isPrem();
+/* Firestore köprüsü (Android.fs) */
+var cbs={},n=0;
+window.onFs=function(id,r){var f=cbs[id];if(f){delete cbs[id];f(r)}};
+function fs(op,path,arg,cb){if(!A||!A.fs){cb({error:"Bu özellik için uygulamayı güncellemen gerekiyor"});return}
+ var id="f"+(++n),t=setTimeout(function(){if(cbs[id]){delete cbs[id];cb({error:"Zaman aşımı, internet bağlantını kontrol et"})}},20000);
+ cbs[id]=function(r){clearTimeout(t);cb(r)};try{A.fs(id,op,path,JSON.stringify(arg||{}))}catch(e){clearTimeout(t);delete cbs[id];cb({error:String(e)})}}
+function emsg(e){e=String(e);return /PERMISSION_DENIED/i.test(e)?"İzin verilmedi. Firestore kuralları güncellenmemiş olabilir.":/UNAVAILABLE|network|offline/i.test(e)?"İnternete bağlanılamadı.":e.slice(0,140)}
+/* durum */
+function ui(){var p=isPrem();document.documentElement.classList.toggle("nprem",!p);if(was!==p&&window.render)render();was=p;draw();prof()}
+function refresh(cb){var u=usr();if(!u){cb&&cb();return}
+ fs("get","requests/"+u.uid,{},function(r){if(r.error){P.err=emsg(r.error);ui();cb&&cb();return}
+  var d=r.exists?r.data:{};P.s=d.status||"none";P.link=d.link||"";P.note=d.note||"";P.err="";
+  fs("get","admins/"+u.uid,{},function(q){P.admin=!q.error&&!!q.exists;save();ui();cb&&cb()})})}
+/* Premium ekranı */
+function draw(){var b=$("kprbody");if(!b)return;var old=$("kplink")?$("kplink").value:"",h="";
+ if(isPrem()){h='<div class="kph"><div class="kcr"></div><h2>Premium aktif</h2><p>Desteğin için teşekkürler! Premium hesabına tanımlandı.</p></div><div class="kpc"><h3>Açılan özellikler</h3><ul class="kck"><li>Yapay zekâ yardımcı</li><li>Tüm '+LESSONS.length+' ders</li><li>Süre sınırı yok</li></ul></div>';if(P.admin)h+='<button class="b" id="kpadm" type="button">Başvuruları yönet</button>'}
+ else{h='<div class="kph"><div class="kcr"></div><h2>Kodla Premium</h2><p>Yapay zekâ yardımcı ve '+(FREE+1)+'–'+LESSONS.length+'. dersler Premium\'a özel. Şimdilik ücretsiz: uygulamayı tanıt, Premium kazan.</p></div>';
+  if(P.err)h+='<div class="kpc"><h3>Bağlanılamadı</h3><p id="kperr"></p><button class="b alt" id="kprf" type="button">Tekrar dene</button></div>';
+  var form=P.s!=="pending"||edit;
+  if(P.s==="pending")h+='<div class="kpc"><h3>Başvurun inceleniyor <span class="kbadge pending">Bekliyor</span></h3><p>Video linkin kontrol edilince Premium otomatik açılır.</p><div class="kpl" id="kplk"></div><button class="b alt" id="kprf2" type="button">Durumu yenile</button>'+(edit?'':'<button class="b alt" id="kped" type="button" style="margin-top:10px">Linki değiştir</button>')+'</div>';
+  if(P.s==="rejected")h+='<div class="kpc"><h3>Başvuru onaylanmadı <span class="kbadge rejected">Reddedildi</span></h3><p id="kpnote"></p></div>';
+  if(form)h+='<div class="kpc"><h3>Nasıl kazanılır?</h3><ol class="kst"><li>Uygulamayı anlatan kısa bir video çek.</li><li>TikTok, Instagram, YouTube gibi herhangi bir yerde herkese açık paylaş.</li><li>Video linkini aşağıya yapıştırıp gönder.</li><li>Video 500 izlenmeye ulaşınca onaylanır, Premium süresiz açılır.</li></ol></div><div class="kpc"><h3>Video linkin</h3><input class="kpi" id="kplink" type="url" placeholder="https://..." autocomplete="off" autocapitalize="off" spellcheck="false"><button class="b" id="kpsend" type="button">Gönder</button><div class="kpm" id="kpmsg"></div></div>'}
+ b.innerHTML=h;var o;
+ if(o=$("kplink"))o.value=old;if(o=$("kperr"))o.textContent=P.err;if(o=$("kplk"))o.textContent=P.link;if(o=$("kpnote"))o.textContent=P.note||"Video 500 izlenmeye ulaşmamış olabilir. Yeniden gönderebilirsin.";
+ if(o=$("kpadm"))o.onclick=function(){window.KDP&&KDP.admin&&KDP.admin()};
+ [$("kprf"),$("kprf2")].forEach(function(x){if(x)x.onclick=function(){this.textContent="Yenileniyor…";refresh()}});
+ if(o=$("kped"))o.onclick=function(){edit=true;draw()};if(o=$("kpsend"))o.onclick=send}
+function send(){var v=($("kplink").value||"").trim(),m=$("kpmsg"),u=usr(),b=$("kpsend");
+ if(!/^https:\/\/[^\s]{6,380}$/i.test(v)){m.textContent="Link https:// ile başlamalı ve boşluk içermemeli.";return}
+ if(!u){m.textContent="Önce giriş yapmalısın.";return}
+ b.disabled=true;b.textContent="Gönderiliyor…";m.textContent="";
+ fs("set","requests/"+u.uid,{data:{link:v,name:u.name||"",email:u.email||"",t:Date.now(),status:"pending"}},function(r){
+  if(r.error){b.disabled=false;b.textContent="Gönder";m.textContent="Gönderilemedi: "+emsg(r.error);return}
+  P.s="pending";P.link=v;P.note="";P.err="";edit=false;save();ui();toast("Başvurun alındı")})}
+function openP(){$("kprem").style.display="flex";edit=false;draw();refresh()}
+function closeP(){$("kprem").style.display="none"}
+$("kprb").onclick=closeP;
+/* Kilitli ders görünümü */
+var r0=render;render=function(){r0();gate()};
+function gate(){var m=document.querySelector("main");if(!m)return;var lk=locked(cur);m.classList.toggle("plock",lk);
+ [].forEach.call(document.querySelectorAll("#chips .chip"),function(c,i){c.classList.toggle("plk",locked(i))});
+ if(!lk)return;
+ $("lbody").innerHTML='<div class="plkc"><div class="lk"></div><h3>Bu ders Premium\'a özel</h3><p>İlk '+FREE+' ders ücretsiz. Kalan dersler ve yapay zekâ yardımcı için Premium gerekir. Uygulamayı tanıtan bir video paylaşarak ücretsiz kazanabilirsin.</p><button class="b" id="plko" type="button">Premium\'u aç</button><button class="b alt" id="plkb" type="button" style="margin-top:10px">Ücretsiz derslere dön</button></div>';
+ $("plko").onclick=openP;$("plkb").onclick=function(){cur=FREE-1;ti=0;render()}}
+/* Yapay zekâ düğmesi */
+var fab=$("aifab");if(fab)fab.addEventListener("click",function(e){if(isPrem())return;if(e.target.closest&&e.target.closest("#aifb")){e.stopPropagation();e.preventDefault();openP()}},true);
+/* Profil bölümü */
+var gs=$("gset");if(gs){var sec=document.createElement("div");sec.className="gsec";sec.id="kpsec";
+ sec.innerHTML='<div class="gt">Premium</div><div class="gl" id="kpst"></div><button class="gb" id="kpopen" type="button"></button><button class="gb" id="kpadm2" type="button" style="display:none">Başvuruları yönet</button><div class="gl">Kimlik (dokun, kopyala): <span id="kuid"></span></div>';
+ gs.parentNode.parentNode.insertBefore(sec,gs.parentNode);
+ $("kpopen").onclick=function(){$("gpage").style.display="none";openP()};
+ $("kpadm2").onclick=function(){$("gpage").style.display="none";window.KDP&&KDP.admin&&KDP.admin()};
+ $("kuid").onclick=function(){var u=usr();if(!u)return;if(A&&A.copy)A.copy(u.uid);else try{navigator.clipboard.writeText(u.uid)}catch(e){}toast("Kimlik kopyalandı")}}
+function prof(){if(!$("kpsec"))return;var u=usr();
+ $("kpst").textContent=isPrem()?"✓ Premium aktif · süresiz":P.s==="pending"?"Başvurun inceleniyor":P.s==="rejected"?"Başvurun onaylanmadı":"Ücretsiz plan";
+ $("kpopen").textContent=isPrem()?"Premium ayrıntıları":"Premium'u aç";$("kuid").textContent=u?u.uid:"giriş yapılmamış";$("kpadm2").style.display=P.admin?"flex":"none"}
+/* Geri tuşu, giriş/çıkış */
+var ob=window.kodlaBack;window.kodlaBack=function(){var p=$("kprem");if(p&&p.style.display==="flex"){closeP();return true}return ob?ob():false};
+window.addEventListener("load",function(){var o=window.onGoogleLogin;if(typeof o!=="function")return;
+ window.onGoogleLogin=function(r){var x=o.apply(this,arguments);if(r&&r.user)setTimeout(refresh,400);else if(r&&!r.error){P.s="none";P.admin=false;P.link="";ui()}return x}});
+window.KDP={fs:fs,usr:usr,P:P,emsg:emsg,open:openP,refresh:refresh};
+ui();render();setTimeout(refresh,500);
+}catch(e){console.error(e)}})();
+</script>
