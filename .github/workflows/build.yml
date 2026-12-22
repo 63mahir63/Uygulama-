@@ -154,6 +154,7 @@ jobs:
           </manifest>
           EOF
           cp "$GITHUB_WORKSPACE/MainActivity.java" app/src/main/java/com/kodla/app/MainActivity.java
+          cp "$GITHUB_WORKSPACE/Fs.java" app/src/main/java/com/kodla/app/Fs.java
       - name: Sabit imza anahtarını hazırla (varsa)
         env:
           KS_B64: ${{ secrets.KEYSTORE_BASE64 }}
