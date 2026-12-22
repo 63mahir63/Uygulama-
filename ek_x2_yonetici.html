@@ -1,0 +1,51 @@
+<style id="kadm-css">
+#kaf{display:flex;gap:8px;overflow-x:auto;padding:10px 16px 0;flex:0 0 auto}
+.kac{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;margin-bottom:12px;box-shadow:var(--sh)}
+.kah{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.kah b{font-size:16px;overflow-wrap:anywhere}
+.kam{font-size:13px;color:var(--muted);margin:2px 0 8px;overflow-wrap:anywhere}
+.kal{display:block;width:100%;text-align:left;background:var(--soft);color:var(--accent-x);border:0;border-radius:12px;padding:10px 12px;font-size:14px;font-weight:600;overflow-wrap:anywhere;cursor:pointer}
+.kdup{color:#d97706;font-size:13px;font-weight:700;margin-top:8px}
+.kan{font-size:13px;color:var(--muted);margin-top:8px}
+.kab2{display:flex;gap:8px;margin-top:12px}
+.kab2 .b{min-height:44px;font-size:15px}
+</style>
+<div id="kadm"><div class="khd"><button id="kab" type="button" aria-label="Geri">←</button><b>Başvurular</b><button id="kar" type="button" aria-label="Yenile">↻</button></div><div id="kaf"></div><div class="kbd" id="kabody"></div></div>
+<script>
+(function(){try{
+var $=function(i){return document.getElementById(i)},K=window.KDP;if(!K)return;
+var rows=[],flt="pending",LB={pending:"Bekliyor",approved:"Onaylı",rejected:"Reddedildi"};
+function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e}
+function st(d){return d.status||"pending"}
+function key(l){return String(l||"").toLowerCase().replace(/[?#].*$/,"").replace(/\/+$/,"")}
+function fmt(t){try{return new Date(+t).toLocaleString("tr-TR",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}catch(e){return ""}}
+function load(){var b=$("kabody");b.textContent="Yükleniyor…";K.fs("list","requests",{order:"t",limit:100},function(r){if(r.error){b.textContent="Hata: "+K.emsg(r.error);return}rows=r.list||[];draw()})}
+function act(uid,s){var note="";
+ if(s==="rejected"){note=prompt("Ret nedeni (isteğe bağlı)","");if(note===null)return}
+ else if(!confirm(s==="approved"?"Premium verilsin mi?":"Başvuru bekleyene alınsın mı?"))return;
+ K.fs("set","requests/"+uid,{data:{status:s,note:note||""}},function(r){if(r.error)toast("Hata: "+K.emsg(r.error));else{toast(s==="approved"?"Premium verildi":"Güncellendi");load()}})}
+function openL(l){if(window.Android&&Android.openUrl)Android.openUrl(l);else window.open(l,"_blank")}
+function draw(){var f=$("kaf"),b=$("kabody"),cnt={pending:0,approved:0,rejected:0},seen={};
+ rows.forEach(function(x){cnt[st(x.data)]++;var k=key(x.data.link);seen[k]=(seen[k]||0)+1});
+ f.textContent="";[["pending","Bekleyen"],["approved","Onaylanan"],["rejected","Reddedilen"],["all","Hepsi"]].forEach(function(a){
+  var c=el("button","chip"+(flt===a[0]?" on":""),a[1]+" ("+(a[0]==="all"?rows.length:cnt[a[0]])+")");c.type="button";c.onclick=function(){flt=a[0];draw()};f.appendChild(c)});
+ b.textContent="";var l=rows.filter(function(x){return flt==="all"||st(x.data)===flt});
+ if(!l.length){b.appendChild(el("div","kpc","Bu listede başvuru yok."));return}
+ l.forEach(function(x){var d=x.data,s=st(d),c=el("div","kac"),h=el("div","kah");
+  h.appendChild(el("b","",d.name||"Adsız"));h.appendChild(el("span","kbadge "+s,LB[s]));c.appendChild(h);
+  c.appendChild(el("div","kam",(d.email||"")+" · "+fmt(d.t)));
+  var lk=el("button","kal",d.link||"");lk.type="button";lk.onclick=function(){openL(d.link)};c.appendChild(lk);
+  if(seen[key(d.link)]>1)c.appendChild(el("div","kdup","⚠ Aynı link başka bir başvuruda da var"));
+  if(d.note)c.appendChild(el("div","kan","Not: "+d.note));
+  var r=el("div","kab2");
+  function bt(t,cls,v){var q=el("button","b"+cls,t);q.type="button";q.onclick=function(){act(x.id,v)};r.appendChild(q)}
+  if(s!=="approved")bt("Onayla","","approved");
+  if(s==="pending")bt("Reddet"," alt","rejected");
+  if(s==="approved")bt("Geri al"," alt","pending");
+  if(s==="rejected")bt("Bekleyene al"," alt","pending");
+  c.appendChild(r);b.appendChild(c)})}
+K.admin=function(){$("kadm").style.display="flex";flt="pending";load()};
+$("kab").onclick=function(){$("kadm").style.display="none"};$("kar").onclick=load;
+var ob=window.kodlaBack;window.kodlaBack=function(){var p=$("kadm");if(p&&p.style.display==="flex"){p.style.display="none";return true}return ob?ob():false};
+}catch(e){console.error(e)}})();
+</script>
