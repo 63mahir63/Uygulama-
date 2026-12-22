@@ -39,10 +39,6 @@ public class MainActivity extends Activity {
     private String pendingText;
     private GoogleSignInClient gsc;
 
-    private void showWeb() {
-        if (web != null) web.setVisibility(android.view.View.VISIBLE);
-    }
-
     private String userJson(FirebaseUser u) {
         try {
             return new JSONObject().put("name", u.getDisplayName()).put("email", u.getEmail())
@@ -75,17 +71,13 @@ public class MainActivity extends Activity {
             }
         }
         @JavascriptInterface
-        public void ready() {
-            runOnUiThread(() -> showWeb());
-        }
-        @JavascriptInterface
         public String version() {
             try { return String.valueOf(getPackageManager().getPackageInfo(getPackageName(), 0).versionCode); }
             catch (Exception e) { return "0"; }
         }
         @JavascriptInterface
         public void openUrl(final String url) {
-            if (url == null || !(url.startsWith("https://github.com/") || url.startsWith("https://aistudio.google.com/"))) return;
+            if (url == null || !url.startsWith("https://")) return;
             runOnUiThread(new Runnable() { public void run() {
                 try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url))); } catch (Exception e) { }
             }});
@@ -171,14 +163,15 @@ public class MainActivity extends Activity {
             FirebaseUser u = FirebaseAuth.getInstance().getCurrentUser();
             return u == null ? "" : userJson(u);
         }
+        @JavascriptInterface
+        public void fs(final String id, final String op, final String path, final String json) {
+            Fs.run(MainActivity.this, web, id, op, path, json);
+        }
     }
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
         web = new WebView(this);
-        web.setBackgroundColor(0xFF000000);
-        web.setVisibility(android.view.View.INVISIBLE);
-        new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(() -> showWeb(), 3500);
         WebSettings s = web.getSettings();
         s.setJavaScriptEnabled(true);
         s.setDomStorageEnabled(true);
