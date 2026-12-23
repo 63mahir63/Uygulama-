@@ -165,9 +165,13 @@ jobs:
               </style>
           </resources>
           EOF
+          mkdir -p app/src/main/res/values
+          echo "<resources><string name=\"repo\" translatable=\"false\">$GITHUB_REPOSITORY</string></resources>" > app/src/main/res/values/repo.xml
           cat > app/src/main/AndroidManifest.xml <<EOF
           <manifest xmlns:android="http://schemas.android.com/apk/res/android">
               <uses-permission android:name="android.permission.INTERNET"/>
+              <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
+              <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
               <application
                   android:name="com.chaquo.python.android.PyApplication"
                   android:label="$APP_NAME"
@@ -181,11 +185,13 @@ jobs:
                           <category android:name="android.intent.category.LAUNCHER"/>
                       </intent-filter>
                   </activity>
+                  <service android:name=".UpdateJob" android:permission="android.permission.BIND_JOB_SERVICE"/>
               </application>
           </manifest>
           EOF
           cp "$GITHUB_WORKSPACE/MainActivity.java" app/src/main/java/com/kodla/app/MainActivity.java
           cp "$GITHUB_WORKSPACE/Fs.java" app/src/main/java/com/kodla/app/Fs.java
+          cp "$GITHUB_WORKSPACE/UpdateJob.java" app/src/main/java/com/kodla/app/UpdateJob.java
       - name: Sabit imza anahtarını hazırla (varsa)
         env:
           KS_B64: ${{ secrets.KEYSTORE_BASE64 }}
