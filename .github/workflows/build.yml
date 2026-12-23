@@ -134,6 +134,37 @@ jobs:
               implementation 'com.google.android.gms:play-services-auth:21.3.0'
           }
           EOF
+          R=app/src/main/res
+          mkdir -p $R/values $R/values-v31 $R/drawable
+          cat > $R/drawable/kacilis_logo.xml <<'EOF'
+          <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="96dp" android:height="96dp" android:viewportWidth="48" android:viewportHeight="48">
+              <group android:translateX="12" android:translateY="12">
+                  <path android:pathData="M8,7L3,12L8,17M16,7L21,12L16,17M13.6,5L10.4,19" android:strokeColor="#8b7cf6" android:strokeWidth="2.3" android:strokeLineCap="round" android:strokeLineJoin="round"/>
+              </group>
+          </vector>
+          EOF
+          cat > $R/drawable/kacilis_bg.xml <<'EOF'
+          <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+              <item><color android:color="#1a1a1a"/></item>
+              <item android:drawable="@drawable/kacilis_logo" android:gravity="center" android:width="96dp" android:height="96dp"/>
+          </layer-list>
+          EOF
+          cat > $R/values/acilis.xml <<'EOF'
+          <resources>
+              <style name="Acilis" parent="@android:style/Theme.DeviceDefault.NoActionBar">
+                  <item name="android:windowBackground">@drawable/kacilis_bg</item>
+              </style>
+          </resources>
+          EOF
+          cat > $R/values-v31/acilis.xml <<'EOF'
+          <resources>
+              <style name="Acilis" parent="@android:style/Theme.DeviceDefault.NoActionBar">
+                  <item name="android:windowBackground">@drawable/kacilis_bg</item>
+                  <item name="android:windowSplashScreenBackground">#1a1a1a</item>
+                  <item name="android:windowSplashScreenAnimatedIcon">@drawable/kacilis_logo</item>
+              </style>
+          </resources>
+          EOF
           cat > app/src/main/AndroidManifest.xml <<EOF
           <manifest xmlns:android="http://schemas.android.com/apk/res/android">
               <uses-permission android:name="android.permission.INTERNET"/>
@@ -141,7 +172,7 @@ jobs:
                   android:name="com.chaquo.python.android.PyApplication"
                   android:label="$APP_NAME"
                   android:icon="$ICON"
-                  android:theme="@android:style/Theme.DeviceDefault.NoActionBar">
+                  android:theme="@style/Acilis">
                   <activity android:name=".MainActivity" android:exported="true"
                       android:windowSoftInputMode="adjustResize"
                       android:configChanges="orientation|screenSize|keyboardHidden|smallestScreenSize|screenLayout|uiMode">
@@ -179,4 +210,5 @@ jobs:
           name: Kodla build ${{ github.run_number }}
           prerelease: true
           files: android/app/build/outputs/apk/release/app-release.apk
+
           
