@@ -1,0 +1,24 @@
+<div id="kgiz" style="display:none;position:fixed;inset:0;z-index:110;background:var(--bg);color:var(--text);flex-direction:column;padding-top:env(safe-area-inset-top,0px);text-align:left">
+<div class="khd"><button id="kgizb" type="button" aria-label="Geri">←</button><b>Gizlilik politikası</b></div><div class="kbd" style="line-height:1.6"><h3>Hangi bilgiler alınır?</h3><p>Google ile giriş yaptığında adın, e-posta adresin, profil fotoğrafı bağlantın ve hesap kimliğin Google Firebase tarafından işlenir.</p><h3>Buluta ne kaydedilir?</h3><p>Tamamlanan dersler ve görevler, yanlış sayıları, XP ve gün serisi. Premium kullanıcılarda terminalde kaydedilen dosyalar da yedeklenir.</p><h3>Premium başvurusu</h3><p>Başvuru gönderirsen adın, e-posta adresin, video bağlantın, gönderim zamanı ve başvuru sonucu saklanır. Bunları uygulama yöneticisi görür.</p><h3>Yapay zekâ yardımcı</h3><p>Kullandığında sorun, sohbet geçmişin, ders bilgisi, kodun ve program çıktısı, kendi API anahtarınla Google Gemini hizmetine gönderilir ve Google'ın koşulları geçerlidir. Anahtar ve kayıtlı sohbetler telefonunda tutulur.</p><h3>Diğer bağlantılar</h3><p>Uygulama yeni sürüm olup olmadığını GitHub üzerinden denetler; bu sırada IP adresin GitHub'a ulaşır.</p><h3>Reklam</h3><p>Uygulamada reklam yoktur ve bilgilerin satılmaz.</p><h3>Silme</h3><p>Profil → Hesap ve veri → Hesabımı ve verilerimi sil ile hesabını, buluttaki ilerlemeni, dosya yedeğini ve başvurunu silebilirsin. Bu telefondaki uygulama verileri de temizlenir.</p><h3>İletişim</h3><p>Sorular ve silme talepleri için: ILETISIM_EPOSTA</p><p><small>Son güncelleme: 23 Aralık 2026</small></p></div></div>
+<script>
+(function(){try{
+var $=function(i){return document.getElementById(i)},A=window.Android,p=$("kgiz");
+function ac(){p.style.display="flex"}
+$("kgizb").onclick=function(){p.style.display="none"};
+function btn(t,c,f){var b=document.createElement("button");b.type="button";b.className=c;b.textContent=t;b.onclick=f;return b}
+var acc=$("gacc"),sil;
+if(acc){var g=btn("Gizlilik politikası","gb",ac);g.style.setProperty("--m","var(--i-book)");acc.appendChild(g);
+ sil=btn("Hesabımı ve verilerimi sil","gb",function(){
+  if(!A||!A.deleteAccount){alert("Bu özellik için uygulamayı güncellemen gerekiyor.");return}
+  if(!confirm("Hesabın, buluttaki ilerlemen, dosya yedeğin, Premium başvurun ve bu telefondaki tüm uygulama verileri KALICI olarak silinecek. Premium'un da gider."))return;
+  if(!confirm("Son onay: geri alınamaz. Devam etmek için aynı Google hesabını yeniden seçeceksin."))return;
+  sil.disabled=true;A.deleteAccount()});
+ acc.appendChild(sil)}
+window.onDeleted=function(r){
+ if(r&&r.error){sil.disabled=false;alert("Silinemedi: "+r.error);return}
+ try{localStorage.clear();sessionStorage.clear();Storage.prototype.setItem=function(){}}catch(e){}
+ alert("Hesabın ve verilerin silindi.");location.reload()};
+var gl=$("glogin");if(gl){var l=btn("Gizlilik politikası","",ac);l.style.cssText="margin-top:14px;background:none;border:0;color:var(--muted);text-decoration:underline;font-size:14px";gl.appendChild(l)}
+var ob=window.kodlaBack;window.kodlaBack=function(){if(p.style.display==="flex"){p.style.display="none";return true}return ob?ob():false};
+}catch(e){console.error(e)}})();
+</script>
