@@ -147,7 +147,7 @@ public class MainActivity extends Activity {
                     Map<String, Object> m = new HashMap<>();
                     m.put("data", data);
                     m.put("t", tv);
-                    FirebaseFirestore.getInstance().collection("users").document(u.getUid()).set(m).addOnCompleteListener(t -> {
+                    FirebaseFirestore.getInstance().collection("users").document(u.getUid()).set(m, com.google.firebase.firestore.SetOptions.merge()).addOnCompleteListener(t -> {
                         try {
                             JSONObject o = new JSONObject();
                             if (t.isSuccessful()) o.put("pushed", tv);
@@ -218,6 +218,12 @@ public class MainActivity extends Activity {
         gsc = GoogleSignIn.getClient(this, gso);
         setContentView(web);
         web.loadUrl("file:///android_asset/index.html");
+        if (android.os.Build.VERSION.SDK_INT >= 33
+                && checkSelfPermission("android.permission.POST_NOTIFICATIONS") != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"}, 9);
+        }
+        UpdateJob.schedule(this);
+        new Thread(() -> UpdateJob.check(getApplicationContext())).start();
     }
 
     @Override protected void onActivityResult(int req, int res, Intent data) {
