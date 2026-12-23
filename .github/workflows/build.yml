@@ -186,12 +186,14 @@ jobs:
                       </intent-filter>
                   </activity>
                   <service android:name=".UpdateJob" android:permission="android.permission.BIND_JOB_SERVICE"/>
+                  <service android:name=".BasvuruJob" android:permission="android.permission.BIND_JOB_SERVICE"/>
               </application>
           </manifest>
           EOF
           cp "$GITHUB_WORKSPACE/MainActivity.java" app/src/main/java/com/kodla/app/MainActivity.java
           cp "$GITHUB_WORKSPACE/Fs.java" app/src/main/java/com/kodla/app/Fs.java
           cp "$GITHUB_WORKSPACE/UpdateJob.java" app/src/main/java/com/kodla/app/UpdateJob.java
+          cp "$GITHUB_WORKSPACE/BasvuruJob.java" app/src/main/java/com/kodla/app/BasvuruJob.java
       - name: Sabit imza anahtarını hazırla (varsa)
         env:
           KS_B64: ${{ secrets.KEYSTORE_BASE64 }}
