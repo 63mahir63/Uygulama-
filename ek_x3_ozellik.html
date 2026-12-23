@@ -35,15 +35,45 @@ $("kttn").onclick=function(){if(ok)solved++;qi++;if(qi>=q.length){end("Test bitt
 $("kttx").onclick=function(){end()};
 function start(){q=build();if(!q.length){toast("Henüz yanlış yaptığın konu yok. Ders çözdükçe test oluşur.");return}qi=0;solved=0;$("tabL").click();show()}
 
-/* 2) Editör temaları */
+/* 2) Uygulama temaları. Sıra: zemin, kart, yazı, soluk yazı, çizgi, vurgu, ikinci vurgu, vurgulu yazı, terminal zemini, terminal çubuğu, açık/koyu */
 var TH={"Varsayılan":null,
- "Monokai":["#272822","#f8f8f2","#f92672","#e6db74","#88846f","#ae81ff"],
- "Dracula":["#282a36","#f8f8f2","#ff79c6","#f1fa8c","#6272a4","#bd93f9"],
- "Okyanus":["#0f2027","#d8f3ff","#5ccfe6","#bae67e","#5c7a89","#ffae57"],
- "Açık":["#ffffff","#1f2430","#c2185b","#2e7d32","#8a8f9c","#6a1b9a"]};
-var st=document.createElement("style");document.head.appendChild(st);
-function theme(){var t=prem()?TH[LS.getItem("kd_edtheme")]:null;if(!t){st.textContent="";return}
- st.textContent="#code{background:"+t[0]+"!important;color:"+t[1]+"!important;caret-color:"+t[1]+"}.pwrap,#pln,#phl{background:"+t[0]+"!important}#phl{color:"+t[1]+"!important}#pedw #pcode{caret-color:"+t[1]+"!important}#phl .hk{color:"+t[2]+"}#phl .hs{color:"+t[3]+"}#phl .hc{color:"+t[4]+"}#phl .hn,#phl .hv{color:"+t[5]+"}"}
+ "Okyanus":["#061a23","#0c2733","#e6f7ff","#8fb3c4","#173c4c","#0891b2","#2563eb","#67e8f9","#04141c","#0a222d","dark"],
+ "Orman":["#0c1a12","#13261b","#ecf7ef","#94b3a0","#21402d","#15803d","#0f766e","#86efac","#09150e","#112318","dark"],
+ "Gün Batımı":["#1c110d","#2a1a14","#fff1ea","#c3a294","#45291f","#ea580c","#db2777","#fdba74","#160d0a","#241610","dark"],
+ "Gül":["#fff5f8","#ffffff","#2b1420","#85606f","#f6dbe5","#db2777","#9333ea","#9d174d","#1d1018","#2b1823","light"],
+ "Dracula":["#1e1f29","#282a36","#f8f8f2","#a4a8c4","#3d4056","#7c3aed","#db2777","#d6bcfa","#1e1f29","#282a36","dark"],
+ "Tam Siyah":["#000000","#0d0d0d","#f5f5f5","#9a9a9a","#232323","#4f46e5","#7c3aed","#c7d2fe","#000000","#0d0d0d","dark"],
+ "Krem":["#f7f1e3","#fffaf0","#33291a","#7d6f58","#e8dcc2","#a16207","#c2410c","#854d0e","#1f1a12","#2c2519","light"]};
+var st=document.createElement("style");
+function cur_(){var n=LS.getItem("kd_theme");return TH[n]?n:"Varsayılan"}
+function theme(){var t=prem()?TH[cur_()]:null;if(!t){st.textContent="";return}
+ var v="--bg:"+t[0]+";--card:"+t[1]+";--text:"+t[2]+";--muted:"+t[3]+";--line:"+t[4]+";--accent:"+t[5]+";--accent-t:#fff;--accent-x:"+t[7]+";--soft:"+t[5]+"22;--soft2:"+t[5]+"55;--glow:"+t[5]+"33;--grad:linear-gradient(135deg,"+t[5]+","+t[6]+");--shb:0 6px 16px "+t[5]+"55;color-scheme:"+t[10];
+ var bg=t[8],bar=t[9];
+ st.textContent="html:root:root{"+v+"}.bar i{background:var(--grad)!important}"
+ +"#termView,#termView .pyd,.pwrap,#pln,#phl,#pcon,#pdir,#pfl{background:"+bg+"!important}"
+ +"#termView .pbar,#ptabs,#psyms,#pcon .pcbar,#pfl .pcbar,.pdh,.pmp,.psdc{background:"+bar+"!important;border-color:#ffffff1f!important}"
+ +"#psyms button,#pcon .pcbar button:not(#pback),.pdr{background:#ffffff14!important;border-color:#ffffff1f!important}"
+ +"#ptabs button.on{border-bottom-color:"+t[5]+"!important}";
+ document.body.appendChild(st)}
+var ov=document.createElement("div");ov.id="ktov";
+ov.style.cssText="display:none;position:fixed;inset:0;z-index:90;background:#000a;align-items:center;justify-content:center;padding:16px";
+document.body.appendChild(ov);
+function pick(){var h=document.createElement("div");h.style.cssText="background:var(--card);color:var(--text);border-radius:20px;padding:16px;width:100%;max-width:360px;max-height:85vh;overflow:auto";
+ h.innerHTML="<b style='font-size:18px'>Uygulama teması</b>";
+ Object.keys(TH).forEach(function(n){var t=TH[n],b=document.createElement("button");b.type="button";
+  b.style.cssText="display:flex;align-items:center;gap:12px;width:100%;margin-top:8px;padding:11px 12px;border-radius:12px;font-size:16px;font-weight:600;color:var(--text);background:var(--bg);border:2px solid "+(n===cur_()?"var(--accent)":"var(--line)");
+  var d=document.createElement("span");d.style.cssText="width:28px;height:28px;border-radius:50%;flex:none;border:3px solid "+(t?t[0]:"#f3f4fb")+";outline:1px solid var(--line);background:linear-gradient(135deg,"+(t?t[5]+","+t[6]:"#5b5bf5,#8b5cf6")+")";
+  b.appendChild(d);b.appendChild(document.createTextNode(n+(n===cur_()?" ✓":"")));
+  b.onclick=function(){LS.setItem("kd_theme",n);theme();pick()};h.appendChild(b)});
+ var c=document.createElement("button");c.type="button";c.className="b";c.textContent="Tamam";c.style.cssText="width:100%;margin-top:12px";c.onclick=function(){ov.style.display="none"};h.appendChild(c);
+ ov.innerHTML="";ov.appendChild(h);ov.style.display="flex"}
+ov.onclick=function(e){if(e.target===ov)ov.style.display="none"};
+var ob=window.kodlaBack;window.kodlaBack=function(){if(ov.style.display==="flex"){ov.style.display="none";return true}return ob?ob():false};
+
+/* Çalıştır'ın yanındaki tekrar testi düğmesi */
+var kb=document.createElement("button");kb.type="button";kb.id="kttb";kb.className="b alt";kb.textContent="Tekrar testi";kb.style.display="none";
+kb.onclick=function(){if(prem())start()};
+$("hintbtn").parentNode.appendChild(kb);
 
 /* 3) Terminal dosyalarını buluta yedekleme (users/{uid} belgesinde "files" alanı) */
 var busy=false,pt,quiet=false,note;
@@ -79,15 +109,14 @@ Storage.prototype.setItem=function(k,v){var ch=this===LS&&k==="kodla-fs"&&!quiet
 var sec=$("kpsec");if(sec){
   var at=$("kpadm2");
   function mk(t,f){var b=document.createElement("button");b.type="button";b.className="gb";b.textContent=t;b.onclick=f;sec.insertBefore(b,at);return b}
-  mk("Kişisel tekrar testi",need(start));
-  function name(){return "Editör teması: "+(LS.getItem("kd_edtheme")||"Varsayılan")}
-  var tb=mk(name(),need(function(){$("gpage").style.display="flex";var k=Object.keys(TH),i=k.indexOf(LS.getItem("kd_edtheme")||"Varsayılan");LS.setItem("kd_edtheme",k[(i+1)%k.length]);tb.textContent=name();theme();toast(name())}));
+  mk("Uygulama teması",need(function(){$("gpage").style.display="flex";pick()}));
   mk("Terminal dosyalarını yedekle",need(function(){$("gpage").style.display="flex";sync()}));
   note=document.createElement("div");note.className="gl";sec.insertBefore(note,at);
 }
 var was=false;
-function state(){theme();var p=prem();if(p&&!was)setTimeout(sync,1500);was=p}
+function state(){theme();var p=prem();kb.style.display=p?"":"none";if(p&&!was)setTimeout(sync,1500);was=p}
 new MutationObserver(state).observe(H,{attributes:true,attributeFilter:["class"]});
 state();
 }catch(e){console.error(e)}})();
-</script>
+    </script>
+    
