@@ -62,9 +62,17 @@ function refresh(cb){var u=usr();if(!u){cb&&cb();return}
   var d=r.exists?r.data:{};P.s=d.status||"none";P.link=d.link||"";P.note=d.note||"";P.err="";
   fs("get","admins/"+u.uid,{},function(q){P.admin=!q.error&&!!q.exists;save();ui();cb&&cb()})})}
 /* Premium ekranı */
+function feats(){var F=[
+ ["Yapay zekâ yardımcı","Derslerde ve terminalde takıldığın yeri sor. Kodunu görür, ipucu verir, hatanı açıklar. Sohbetlerin telefonda saklanır. Kullanmak için ücretsiz bir Google AI Studio anahtarı gerekir."],
+ ["Tüm "+LESSONS.length+" ders",(FREE+1)+"–"+LESSONS.length+". dersler açılır: modüller, iç içe döngüler, kullanıcıdan girdi alma, sınıflar, rastgelelik, metin parçalama ve mini projeler."],
+ ["Kişisel tekrar testi","Kod sekmesinde Çalıştır'ın yanındaki düğmeyle başlar. Yanlış yaptığın konulardan en fazla 5 soru sorar, sonunda kaçını doğru yaptığını gösterir."],
+ ["Uygulama temaları","Okyanus, Orman, Gün Batımı, Gül, Dracula, Tam Siyah ve Krem ile uygulamanın görünümünü değiştir. Profil → Premium → Uygulama teması."],
+ ["Terminal dosya yedeği","Kaydettiğin dosya ve klasörler buluta yedeklenir. Telefon değiştirince aynı Google hesabıyla giriş yapman yeterli."],
+ ["Süresiz","Bir kez onaylanınca Premium için süre sınırı yoktur."]];
+ return '<div class="kpc"><h3>Premium özellikleri</h3><ul class="kck">'+F.map(function(f){return '<li style="align-items:flex-start"><div>'+f[0]+'<div style="font-weight:400;font-size:14px;color:var(--muted);line-height:1.5">'+f[1]+'</div></div></li>'}).join("")+'</ul></div>'}
 function draw(){var b=$("kprbody");if(!b)return;var old=$("kplink")?$("kplink").value:"",h="";
- if(isPrem()){h='<div class="kph"><div class="kcr"></div><h2>Premium aktif</h2><p>Desteğin için teşekkürler! Premium hesabına tanımlandı.</p></div><div class="kpc"><h3>Açılan özellikler</h3><ul class="kck"><li>Yapay zekâ yardımcı</li><li>Tüm '+LESSONS.length+' ders</li><li>Süre sınırı yok</li></ul></div>';if(P.admin)h+='<button class="b" id="kpadm" type="button">Başvuruları yönet</button>'}
- else{h='<div class="kph"><div class="kcr"></div><h2>Kodla Premium</h2><p>Yapay zekâ yardımcı ve '+(FREE+1)+'–'+LESSONS.length+'. dersler Premium\'a özel. Şimdilik ücretsiz: uygulamayı tanıt, Premium kazan.</p></div>';
+ if(isPrem()){h='<div class="kph"><div class="kcr"></div><h2>Premium aktif</h2><p>Desteğin için teşekkürler! Premium hesabına tanımlandı.</p></div>'+feats()+'';if(P.admin)h+='<button class="b" id="kpadm" type="button">Başvuruları yönet</button>'}
+ else{h='<div class="kph"><div class="kcr"></div><h2>Kodla Premium</h2><p>Yapay zekâ yardımcı ve '+(FREE+1)+'–'+LESSONS.length+'. dersler Premium\'a özel. Şimdilik ücretsiz: uygulamayı tanıt, Premium kazan.</p></div>'+feats();
   if(P.err)h+='<div class="kpc"><h3>Bağlanılamadı</h3><p id="kperr"></p><button class="b alt" id="kprf" type="button">Tekrar dene</button></div>';
   var form=P.s!=="pending"||edit;
   if(P.s==="pending")h+='<div class="kpc"><h3>Başvurun inceleniyor <span class="kbadge pending">Bekliyor</span></h3><p>Video linkin kontrol edilince Premium otomatik açılır.</p><div class="kpl" id="kplk"></div><button class="b alt" id="kprf2" type="button">Durumu yenile</button>'+(edit?'':'<button class="b alt" id="kped" type="button" style="margin-top:10px">Linki değiştir</button>')+'</div>';
