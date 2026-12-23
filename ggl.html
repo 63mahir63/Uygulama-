@@ -87,7 +87,7 @@ html.kd main.typing .top,html.kd main.typing>.chips,html.kd main.typing #prog,ht
 (function(){
   var g=function(i){return document.getElementById(i)},A=window.Android,LS=localStorage;
   var root=document.documentElement,main=document.querySelector("main"),lv=g("lessonView"),top0=document.querySelector(".top");
-  var SY={"kodla-done":1,"kodla-td":1,"kodla-miss":1},cur=null,sup=false,pt=0;
+  var SY={"kodla-done":1,"kodla-td":1,"kodla-miss":1,"kodla-meta":1},cur=null,sup=false,pt=0;
   function num(k){return +LS.getItem(k)||0}
   function raw(k,v){sup=true;try{LS.setItem(k,v)}catch(e){}sup=false}
   function snap(){var o={};for(var k in SY){var v=LS.getItem(k);if(v!==null)o[k]=v}return o}
@@ -104,7 +104,7 @@ html.kd main.typing .top,html.kd main.typing>.chips,html.kd main.typing #prog,ht
   var si=Storage.prototype.setItem,ri=Storage.prototype.removeItem;
   Storage.prototype.setItem=function(k,v){si.call(this,k,v);if(this===LS)bump(k)};
   Storage.prototype.removeItem=function(k){ri.call(this,k);if(this===LS)bump(k)};
-  function apply(o,t,lt){sup=true;try{for(var k in SY){if(o[k]!==undefined)LS.setItem(k,o[k]);else LS.removeItem(k)}LS.setItem("kodla-st",String(t));LS.setItem("kodla-lt",String(lt))}catch(e){}sup=false;location.reload()}
+  function apply(o,t,lt){sup=true;try{for(var k in SY){if(o[k]!==undefined)LS.setItem(k,o[k]);else if(k!=="kodla-meta")LS.removeItem(k)}LS.setItem("kodla-st",String(t));LS.setItem("kodla-lt",String(lt))}catch(e){}sup=false;location.reload()}
   window.onCloud=function(r){
     if(r.error){setCs("Bulut hatası, sonra tekrar denenecek");if(window.toast)toast("Bulut: "+String(r.error).slice(0,80));return}
     if(r.pushed){raw("kodla-st",String(r.pushed));setCs("Hesabına kaydedildi ✓");return}
@@ -114,9 +114,13 @@ html.kd main.typing .top,html.kd main.typing>.chips,html.kd main.typing #prog,ht
     if(!r.exists){if(lt)push();else setCs("Hazır ✓");return}
     var c={};try{c=JSON.parse(r.data)||{}}catch(e){return}
     var ct=+r.t||0;
+    var lm=LS.getItem("kodla-meta");
+    if(lm&&!c["kodla-meta"])setTimeout(push,1500);
     if(!LS.getItem("kodla-st")&&hasProg()){
       c["kodla-done"]=uni(c["kodla-done"],LS.getItem("kodla-done"));
       c["kodla-td"]=uni(c["kodla-td"],LS.getItem("kodla-td"));
+      var xp=function(v){try{return JSON.parse(v).xp||0}catch(e){return 0}};
+      if(lm&&xp(lm)>xp(c["kodla-meta"]))c["kodla-meta"]=lm;
       apply(c,ct,Date.now());return}
     if(ct>lt)apply(c,ct,ct);
     else if(lt>ct)push();
@@ -137,7 +141,7 @@ html.kd main.typing .top,html.kd main.typing>.chips,html.kd main.typing #prog,ht
       if(pu&&pu!==u.uid){
         /* Başka hesap girdi: eski hesabın ilerlemesi bu hesaba karışmasın */
         sup=true;
-        try{["kodla-done","kodla-td","kodla-miss","kodla-lt","kodla-st"].forEach(function(k){LS.removeItem(k)});LS.setItem("kodla-uid",u.uid)}catch(e){}
+        try{["kodla-done","kodla-td","kodla-miss","kodla-meta","kodla-pos","kodla-draft","kodla-lt","kodla-st","kd_chats","kd_missT"].forEach(function(k){LS.removeItem(k)});LS.setItem("kodla-uid",u.uid)}catch(e){}
         sup=false;location.reload();return;
       }
       if(!pu)raw("kodla-uid",u.uid);
