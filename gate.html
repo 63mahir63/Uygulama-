@@ -1,7 +1,7 @@
 <div id="aifab"><button id="aifb" type="button" aria-label="Yapay zekâ">✨</button><button id="aifx" type="button" aria-label="Gizle">×</button></div>
 <button id="ainotch" type="button" aria-label="Yapay zekâyı göster">‹</button>
 <div id="aipage">
-<div id="aihead"><button id="aiback" type="button" aria-label="Geri">←</button><b>Yapay zekâ yardımcı</b><button id="aiclr" type="button" aria-label="Sohbeti temizle">🗑</button><button id="aikeyb" type="button" aria-label="Anahtar">🔑</button></div>
+<div id="aihead"><button id="aiback" type="button" aria-label="Geri">←</button><b>Yardımcı</b><button id="aihist" type="button" aria-label="Kayıtlı sohbetler"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 12a9 9 0 1 0 3-6.7M3 4v5h5M12 7v5l3 2"/></svg></button><button id="aiclr" type="button" aria-label="Sohbeti temizle">🗑</button><button id="aikeyb" type="button" aria-label="Anahtar">🔑</button></div>
 <div id="aisetup"><h3>Yapay zekâyı bağla</h3>
 <p>Ücretsiz bir Google AI Studio anahtarı gerekir. Anahtar yalnızca bu telefonda saklanır, yedeğe ve hesabına eklenmez.</p>
 <ol><li>Aşağıdaki düğmeyle siteyi aç, Google hesabınla gir.</li><li><b>Create API key</b> düğmesine bas.</li><li>Çıkan anahtarı kopyala, buraya yapıştır.</li></ol>
@@ -10,30 +10,46 @@
 <button id="aisave" class="aib pri" type="button">Kaydet</button>
 <button id="aidel" class="aib bad" type="button" style="display:none">Anahtarı sil</button>
 <div class="sm" id="aimsg"></div></div>
+<div id="ailist" style="display:none;flex:1 1 auto;min-height:0;overflow-y:auto;padding:12px 16px 28px;width:100%;max-width:640px;margin:0 auto"></div>
 <div id="aichat"><div id="aimsgs"></div><div id="aichips"></div>
 <div id="aiin"><textarea id="aiti" rows="1" placeholder="Sorunu yaz…"></textarea><button id="aisend" type="button">Gönder</button></div></div>
 </div>
 <script>
 (function(){
 var $=function(i){return document.getElementById(i)},LS=localStorage,KEY="kd_aikey",MODEL="gemini-flash-latest",hist=[],busy=false;
-var SYS="Sen 'Kodla' uygulamasında Python öğrenen yeni başlayanlar için sabırlı bir öğretmensin. Türkçe, kısa ve sade cevap ver (en fazla 6-8 cümle). Önce ipucu ver; tam çözümü yalnızca öğrenci açıkça isterse ya da birkaç denemeden sonra göster. Hata mesajlarını basitçe açıkla. Kod örneklerini ``` içinde yaz. Aşağıda öğrencinin şu an baktığı ders ve kodu var.";
+var SYS="Sen 'Kodla' uygulamasının yardımcısısın. Kullanıcının dilinde (çoğunlukla Türkçe), kısa ve sade cevap ver. Her zaman sorulan soruya cevap ver. Soru dersle ya da kodla ilgili değilse (genel bilgi, günlük konu vb.) doğrudan ona cevap ver; dersten, görevden veya Python'dan söz etme ve konuyu oraya çekme. Aşağıdaki bilgiler yalnızca soru onlarla ilgiliyse kullanılacak arka plan bilgisidir. Ders görevlerinde önce ipucu ver, tam çözümü öğrenci açıkça isterse göster. Terminaldeki kendi projesinde ise istenen yardımı doğrudan ver ve gerekirse kod yaz. Kod örneklerini ``` içinde yaz.";
+function term(){return $("termView").style.display==="flex"}
 function gk(){try{return LS.getItem(KEY)||""}catch(e){return ""}}
-function ctx(){try{return "Ders: "+LESSONS[cur].t+"\nGörev: "+$("ltask").textContent+"\nÖğrencinin kodu:\n"+$("code").value+"\nSon çıktı: "+(lastOut||"(yok)")+(lastErr?"\nSon hata: "+lastErr:"")}catch(e){return ""}}
+function ctx(){try{if(term())return "Kullanıcı terminalde kendi projesi üzerinde çalışıyor.\nDosya: "+$("pname").textContent+"\nKod:\n"+$("pcode").value.slice(0,12000)+"\nSon çalıştırma çıktısı:\n"+($("pout").textContent.slice(-3000)||"(yok)");return "Ders: "+LESSONS[cur].t+"\nGörev: "+$("ltask").textContent+"\nÖğrencinin kodu:\n"+$("code").value+"\nSon çıktı: "+(lastOut||"(yok)")+(lastErr?"\nSon hata: "+lastErr:"")}catch(e){return ""}}
 function fill(el,t){el.textContent="";String(t).split(/```/).forEach(function(p,i){if(i%2){var pr=document.createElement("pre");pr.textContent=p.replace(/^[\w+-]*\n/,"").replace(/\n$/,"");el.appendChild(pr)}else if(p.trim()){el.appendChild(document.createTextNode(p.trim()))}})}
 function add(r,t){var d=document.createElement("div");d.className="aim "+r;fill(d,t);var m=$("aimsgs");m.appendChild(d);m.scrollTop=m.scrollHeight;return d}
-function setup(){$("aisetup").style.display="block";$("aichat").style.display="none";$("aidel").style.display=gk()?"block":"none";$("aikey").value="";$("aimsg").textContent=""}
-function chat(){$("aisetup").style.display="none";$("aichat").style.display="flex";if(!$("aimsgs").children.length)add("a","Merhaba! Dersle ya da kodunla ilgili takıldığın yeri sor. Çözümü hemen vermem, önce ipucu veririm.")}
+var CK="kd_chats",chats=[],C=null;
+try{chats=JSON.parse(LS.getItem(CK)||"[]")||[]}catch(e){chats=[]}
+C=chats[0]||null;
+function saveC(){try{LS.setItem(CK,JSON.stringify(chats.slice(0,30)))}catch(e){}}
+function paint(){var m=$("aimsgs");m.innerHTML="";add("a","Merhaba! Ne sormak istersin?");hist=[];if(C)C.m.forEach(function(x){add(x.r==="user"?"u":"a",x.x);hist.push({role:x.r,parts:[{text:x.x}]})})}
+function chips(){$("aichips").innerHTML="";(term()?["Kodumu anlat","Kodumda hata var, bul","Nasıl geliştirebilirim?"]:["Bu dersi basitçe anlat","Kodumda hata var, bul","Bir ipucu ver","Örnek göster"]).forEach(function(t){var b=document.createElement("button");b.className="chip";b.type="button";b.textContent=t;b.onclick=function(){send(t)};$("aichips").appendChild(b)})}
+function setup(){$("ailist").style.display="none";$("aisetup").style.display="block";$("aichat").style.display="none";$("aidel").style.display=gk()?"block":"none";$("aikey").value="";$("aimsg").textContent=""}
+function chat(){$("ailist").style.display="none";$("aisetup").style.display="none";$("aichat").style.display="flex";chips();if(!$("aimsgs").children.length)paint()}
+function list(){var L=$("ailist");L.innerHTML="";$("aisetup").style.display="none";$("aichat").style.display="none";L.style.display="block";
+ function btn(t,c,f){var b=document.createElement("button");b.type="button";b.className=c;b.textContent=t;b.onclick=f;return b}
+ L.appendChild(btn("＋ Yeni sohbet","aib pri",function(){C=null;paint();chat()}));
+ chats.forEach(function(c){var r=document.createElement("div");r.style.cssText="display:flex;gap:8px;align-items:stretch";
+  var o=btn(c.t,"aib",function(){C=c;paint();chat()});o.style.cssText="flex:1;min-width:0;text-align:left;overflow:hidden;white-space:nowrap;text-overflow:ellipsis";
+  var d=btn("🗑","aib",function(){if(confirm("Bu sohbet silinsin mi?")){del(c);list()}});d.style.width="54px";d.setAttribute("aria-label","Sohbeti sil");
+  r.appendChild(o);r.appendChild(d);L.appendChild(r)})}
+function del(c){chats=chats.filter(function(x){return x!==c});if(C===c){C=null;paint()}saveC()}
 function openP(){$("aipage").style.display="flex";gk()?chat():setup()}
 function closeP(){$("aipage").style.display="none"}
 function fab(on){$("aifab").style.display=on?"flex":"none";$("ainotch").style.display=on?"none":"flex";try{LS.setItem("kd_aifab",on?"1":"0")}catch(e){}}
 fab(LS.getItem("kd_aifab")!=="0");
 $("aifb").onclick=openP;$("aifx").onclick=function(){fab(false)};$("ainotch").onclick=function(){fab(true)};
 $("aiback").onclick=closeP;$("aikeyb").onclick=setup;
-$("aiclr").onclick=function(){hist=[];$("aimsgs").innerHTML="";chat()};
+$("aiclr").onclick=function(){if(C&&confirm("Bu sohbet silinsin mi?")){del(C);chat()}};
+$("aihist").onclick=function(){$("ailist").style.display==="block"?(gk()?chat():setup()):list()};
 $("aisite").onclick=function(){var u="https://aistudio.google.com/apikey";if(window.Android&&Android.openUrl)Android.openUrl(u);else window.open(u,"_blank")};
 $("aisave").onclick=function(){var v=$("aikey").value.trim();if(!/^[\w.-]{20,}$/.test(v)){$("aimsg").textContent="Anahtar geçersiz görünüyor. Boşluk olmadan, tamamını yapıştırdığından emin ol.";return}try{LS.setItem(KEY,v)}catch(e){}chat()};
 $("aidel").onclick=function(){try{LS.removeItem(KEY)}catch(e){}hist=[];setup()};
-["Bu dersi basitçe anlat","Kodumda hata var, bul","Bir ipucu ver","Örnek göster"].forEach(function(t){var b=document.createElement("button");b.className="chip";b.type="button";b.textContent=t;b.onclick=function(){send(t)};$("aichips").appendChild(b)});
 $("aiti").addEventListener("input",function(){this.style.height="auto";this.style.height=Math.min(120,this.scrollHeight)+"px"});
 $("aisend").onclick=function(){send($("aiti").value)};
 var MODELS=["gemini-flash-lite-latest","gemini-flash-latest"];
@@ -44,6 +60,7 @@ function ask(k,body,n){var ac=new AbortController(),tm=setTimeout(function(){ac.
     return {r:r,j:j}})})}
 function send(t){
   t=(t||"").trim();if(!t||busy)return;var k=gk();if(!k){setup();return}
+  if(!C){C={t:t.slice(0,60),m:[]}}var S=C;
   add("u",t);$("aiti").value="";$("aiti").style.height="44px";busy=true;$("aisend").disabled=true;
   var w=add("a","…");hist.push({role:"user",parts:[{text:t}]});
   function fail(m){hist.pop();w.className="aim e";fill(w,m)}
@@ -53,9 +70,14 @@ function send(t){
       fail("Hata ("+s+"): "+d+(s===429?"\nÜcretsiz kota dolmuş olabilir, biraz bekle.":/API key/i.test(d)?"\nÜstteki 🔑 ile anahtarı kontrol et.":""));return}
     var c=j.candidates&&j.candidates[0],x=c&&c.content&&c.content.parts?c.content.parts.map(function(p){return p.text||""}).join(""):"";
     if(!x){fail("Cevap alınamadı"+(c&&c.finishReason?" ("+c.finishReason+")":"")+(j.promptFeedback&&j.promptFeedback.blockReason?" ("+j.promptFeedback.blockReason+")":"")+". Soruyu değiştirip tekrar dene.");return}
-    hist.push({role:"model",parts:[{text:x}]});fill(w,x)})
+    hist.push({role:"model",parts:[{text:x}]});fill(w,x);
+    S.m.push({r:"user",x:t},{r:"model",x:x});S.m=S.m.slice(-60);chats=[S].concat(chats.filter(function(c){return c!==S})).slice(0,30);saveC()})
   .catch(function(e){fail(e&&e.name==="AbortError"?"Cevap çok geç geldi (40 sn). Tekrar dene.":"Bağlanamadı. İnternet bağlantını kontrol et.")})
   .then(function(){busy=false;$("aisend").disabled=false;var m=$("aimsgs");m.scrollTop=m.scrollHeight})}
+var tb=document.createElement("button");tb.type="button";tb.id="aiterm";tb.setAttribute("aria-label","Yapay zekâ");
+tb.innerHTML='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#b4b6ff" stroke-width="2" stroke-linejoin="round"><path d="M12 3l2 7 7 2-7 2-2 7-2-7-7-2 7-2z"/></svg>';
+tb.onclick=function(){if(document.documentElement.classList.contains("nprem")&&window.KDP){KDP.open();return}openP()};
+var pf=$("pfiles");if(pf)pf.parentNode.insertBefore(tb,pf);
 var ob=window.kodlaBack;window.kodlaBack=function(){if($("aipage").style.display==="flex"){closeP();return true}return ob?ob():false};
 })();
 </script>
