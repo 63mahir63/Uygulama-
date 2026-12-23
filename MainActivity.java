@@ -38,6 +38,47 @@ public class MainActivity extends Activity {
     private ValueCallback<Uri[]> chooser;
     private String pendingText;
     private GoogleSignInClient gsc;
+    private boolean silme;
+
+    private void silSonuc(String err) {
+        silme = false;
+        JSONObject o = new JSONObject();
+        try { if (err != null) o.put("error", err); } catch (Exception e) { }
+        final String js = "window.onDeleted&&window.onDeleted(" + o + ")";
+        runOnUiThread(() -> web.evaluateJavascript(js, null));
+    }
+
+    private void hesabiSil(Intent data) {
+        try {
+            GoogleSignInAccount a = GoogleSignIn.getSignedInAccountFromIntent(data).getResult(ApiException.class);
+            final FirebaseUser u = FirebaseAuth.getInstance().getCurrentUser();
+            if (u == null) { silSonuc("Giriş yapılmamış"); return; }
+            u.reauthenticate(GoogleAuthProvider.getCredential(a.getIdToken(), null)).addOnCompleteListener(r -> {
+                if (!r.isSuccessful()) { silSonuc("Doğrulanamadı. Aynı Google hesabını seçmelisin."); return; }
+                silme = true;
+                FirebaseFirestore db = FirebaseFirestore.getInstance();
+                db.document("requests/" + u.getUid()).delete()
+                    .continueWithTask(t -> {
+                        if (!t.isSuccessful()) throw t.getException();
+                        return db.document("users/" + u.getUid()).delete();
+                    })
+                    .continueWithTask(t -> {
+                        if (!t.isSuccessful()) throw t.getException();
+                        return u.delete();
+                    })
+                    .addOnCompleteListener(t -> {
+                        if (!t.isSuccessful()) { silSonuc(String.valueOf(t.getException())); return; }
+                        FirebaseAuth.getInstance().signOut();
+                        gsc.signOut();
+                        silSonuc(null);
+                    });
+            });
+        } catch (ApiException e) {
+            silSonuc(e.getStatusCode() == 12501 ? "İptal edildi." : "Hata kodu: " + e.getStatusCode());
+        } catch (Exception e) {
+            silSonuc(String.valueOf(e));
+        }
+    }
 
     private String userJson(FirebaseUser u) {
         try {
@@ -113,6 +154,10 @@ public class MainActivity extends Activity {
             });
         }
         @JavascriptInterface
+        public void deleteAccount() {
+            runOnUiThread(() -> gsc.signOut().addOnCompleteListener(t -> startActivityForResult(gsc.getSignInIntent(), 4)));
+        }
+        @JavascriptInterface
         public void cloudPull() {
             runOnUiThread(() -> {
                 FirebaseUser u = FirebaseAuth.getInstance().getCurrentUser();
@@ -139,6 +184,7 @@ public class MainActivity extends Activity {
         }
         @JavascriptInterface
         public void cloudPush(final String data, final String ts) {
+            if (silme) return;
             runOnUiThread(() -> {
                 try {
                     FirebaseUser u = FirebaseAuth.getInstance().getCurrentUser();
@@ -165,6 +211,7 @@ public class MainActivity extends Activity {
         }
         @JavascriptInterface
         public void fs(final String id, final String op, final String path, final String json) {
+            if (silme) return;
             Fs.run(MainActivity.this, web, id, op, path, json);
         }
     }
@@ -223,7 +270,14 @@ public class MainActivity extends Activity {
             requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"}, 9);
         }
         UpdateJob.schedule(this);
+        BasvuruJob.schedule(this);
+        BasvuruJob.dinle(getApplicationContext());
         new Thread(() -> UpdateJob.check(getApplicationContext())).start();
+    }
+
+    @Override protected void onResume() {
+        super.onResume();
+        if (web != null) web.evaluateJavascript("window.KDP&&KDP.refresh()", null);
     }
 
     @Override protected void onActivityResult(int req, int res, Intent data) {
@@ -250,6 +304,8 @@ public class MainActivity extends Activity {
                 } catch (Exception e) { }
             }
             pendingText = null;
+        } else if (req == 4) {
+            hesabiSil(data);
         } else if (req == 3) {
             try {
                 GoogleSignInAccount a = GoogleSignIn.getSignedInAccountFromIntent(data).getResult(ApiException.class);
