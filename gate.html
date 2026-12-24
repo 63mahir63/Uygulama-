@@ -18,6 +18,15 @@
 (function(){
 var $=function(i){return document.getElementById(i)},LS=localStorage,KEY="kd_aikey",MODEL="gemini-flash-latest",hist=[],busy=false;
 var SYS="Sen 'Kodla' uygulamasının yardımcısısın. Kullanıcının dilinde (çoğunlukla Türkçe), kısa ve sade cevap ver. Her zaman sorulan soruya cevap ver. Soru dersle ya da kodla ilgili değilse (genel bilgi, günlük konu vb.) doğrudan ona cevap ver; dersten, görevden veya Python'dan söz etme ve konuyu oraya çekme. Aşağıdaki bilgiler yalnızca soru onlarla ilgiliyse kullanılacak arka plan bilgisidir. Ders görevlerinde önce ipucu ver, tam çözümü öğrenci açıkça isterse göster. Terminaldeki kendi projesinde ise istenen yardımı doğrudan ver ve gerekirse kod yaz. Kod örneklerini ``` içinde yaz.";
+var APP="UYGULAMA BİLGİSİ (yalnızca bunlar var; burada olmayan bir özellik için 'uygulamada yok' de, uydurma). "
++"Üstte Dersler, Terminal ve Videolar sekmeleri var. İlk 13 ders ücretsiz, kalanı Premium. Ders ekranının altında Ders ve Kod düğmeleri; Kod bölümünde Çalıştır, İpucu al (çözüm için en az 2 deneme gerekir), Premium'da Tekrar testi ve derse video eklendiyse 🎬 Video düğmesi var. Görev çözünce XP (ipucusuz 10, ipuculu 5) ve gün serisi kazanılır. "
++"Terminal: kendi Python kodunu yazıp ▶ ile çalıştırır. Klasör simgesinde Yeni, Aç, Kaydet, Farklı kaydet, Son dosyalar, cihaza kaydet/paylaş; ⋮ menüsünde tümünü seç, kopyala, temizle. Sekme, dosya ve klasör basılı tutularak silinir. Yıldız düğmesi yapay zekâyı açar. APK'da pip ile paket kurulamaz; çalışan kodu durdurma düğmesi yok. "
++"Videolar: küçük kutular halinde, ücretsiz; dokununca oynar, yukarı kaydırınca sıradaki gelir; oynatıcıdaki ⛶ ile yatay tam ekran, tam ekranda iki parmakla veya büyüteç düğmesiyle yakınlaştırma. İnternet gerekir. Videoları yalnızca yönetici ekler. "
++"Profil (sağ üst): ilerleme, açık/koyu tema, terminal yazı boyutu, yedekle/geri yükle, ilerlemeyi sıfırla, gizlilik politikası, hesabı ve verileri silme, çıkış. Google girişiyle ilerleme buluta kaydedilir. "
++"Premium: yapay zekâ yardımcı (kullanıcının ücretsiz Google AI Studio anahtarı gerekir, sohbetler saat simgesinde saklanır), tüm dersler ve proje dersleri, kişisel tekrar testi, uygulama temaları (Profil > Premium > Uygulama teması), terminal dosya yedeği, süresizdir. Kazanmak için uygulamayı tanıtan herkese açık bir video paylaşılır, video 500 izlenmeye ulaşınca linki Profil > Premium'dan gönderilip onay beklenir. "
++"Yeni sürüm ve başvuru sonucu telefona bildirim gelir. Sertifika, sıralama tablosu, yorum veya beğeni, kullanıcı video yüklemesi ve başka programlama dili dersi yok. "
++"VİDEO KURALI: Kullanıcı bir konuyu anlamadığını söylerse ya da zorlanıyorsa önce kısaca ve farklı bir örnekle anlat, sonra aşağıdaki video listesinde o konuyla ilgili video varsa başlığını söyleyip izlemeye nazikçe teşvik et (Videolar sekmesi ya da Kod bölümündeki 🎬 Video düğmesi). Listede ilgili video yoksa video önerme.";
+function vids(){try{var l=window.KDV?KDV.list():[];return "\nUygulamadaki dersler: "+LESSONS.map(function(x){return x.t}).join("; ")+"\nVideo listesi: "+(l.length?l.slice(0,60).map(function(v){return "“"+v.t+"”"+(v.d?" (ders "+v.d+")":"")}).join("; "):"(henüz video yok)")}catch(e){return ""}}
 function term(){return $("termView").style.display==="flex"}
 function gk(){try{return LS.getItem(KEY)||""}catch(e){return ""}}
 function ctx(){try{if(term())return "Kullanıcı terminalde kendi projesi üzerinde çalışıyor.\nDosya: "+$("pname").textContent+"\nKod:\n"+$("pcode").value.slice(0,12000)+"\nSon çalıştırma çıktısı:\n"+($("pout").textContent.slice(-3000)||"(yok)");return "Ders: "+LESSONS[cur].t+"\nGörev: "+$("ltask").textContent+"\nÖğrencinin kodu:\n"+$("code").value+"\nSon çıktı: "+(lastOut||"(yok)")+(lastErr?"\nSon hata: "+lastErr:"")}catch(e){return ""}}
@@ -64,14 +73,15 @@ function send(t){
   add("u",t);$("aiti").value="";$("aiti").style.height="44px";busy=true;$("aisend").disabled=true;
   var w=add("a","…");hist.push({role:"user",parts:[{text:t}]});
   function fail(m){hist.pop();w.className="aim e";fill(w,m)}
-  ask(k,{systemInstruction:{parts:[{text:SYS+"\n\n"+ctx()}]},contents:hist.slice(-12)},0)
+  ask(k,{systemInstruction:{parts:[{text:SYS+"\n\n"+APP+vids()+"\n\n"+ctx()}]},contents:hist.slice(-12)},0)
   .then(function(o){var r=o.r,j=o.j;
     if(!r.ok){var s=r.status,d=String((j.error&&j.error.message)||"bilinmiyor").slice(0,200);
       fail("Hata ("+s+"): "+d+(s===429?"\nÜcretsiz kota dolmuş olabilir, biraz bekle.":/API key/i.test(d)?"\nÜstteki 🔑 ile anahtarı kontrol et.":""));return}
     var c=j.candidates&&j.candidates[0],x=c&&c.content&&c.content.parts?c.content.parts.map(function(p){return p.text||""}).join(""):"";
     if(!x){fail("Cevap alınamadı"+(c&&c.finishReason?" ("+c.finishReason+")":"")+(j.promptFeedback&&j.promptFeedback.blockReason?" ("+j.promptFeedback.blockReason+")":"")+". Soruyu değiştirip tekrar dene.");return}
     hist.push({role:"model",parts:[{text:x}]});fill(w,x);
-    S.m.push({r:"user",x:t},{r:"model",x:x});S.m=S.m.slice(-60);chats=[S].concat(chats.filter(function(c){return c!==S})).slice(0,30);saveC()})
+    S.m.push({r:"user",x:t},{r:"model",x:x});
+    if(!term()&&/anlam|zor|karışık|video/i.test(t)&&window.KDV&&KDV.list().some(function(v){return v.d===cur+1})){var vb=document.createElement("button");vb.type="button";vb.className="chip";vb.textContent="🎬 Bu dersin videolarını aç";vb.style.alignSelf="flex-start";var d=cur+1;vb.onclick=function(){closeP();KDV.open(d)};$("aimsgs").appendChild(vb)}S.m=S.m.slice(-60);chats=[S].concat(chats.filter(function(c){return c!==S})).slice(0,30);saveC()})
   .catch(function(e){fail(e&&e.name==="AbortError"?"Cevap çok geç geldi (40 sn). Tekrar dene.":"Bağlanamadı. İnternet bağlantını kontrol et.")})
   .then(function(){busy=false;$("aisend").disabled=false;var m=$("aimsgs");m.scrollTop=m.scrollHeight})}
 var tb=document.createElement("button");tb.type="button";tb.id="aiterm";tb.setAttribute("aria-label","Yapay zekâ");
