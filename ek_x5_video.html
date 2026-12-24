@@ -1,0 +1,65 @@
+<style>
+#kvid{display:none;position:fixed;inset:0;z-index:84;background:#000;color:#fff;flex-direction:column;padding-top:env(safe-area-inset-top,0px)}
+#kvh{display:flex;align-items:center;gap:8px;padding:6px 8px}#kvh b{flex:1;font-size:18px}
+#kvh button{min-width:44px;height:44px;border:0;background:none;color:#fff;font-size:22px}
+#kvf{flex:1;min-height:0;overflow-y:auto;scroll-snap-type:y mandatory}
+.kvs{height:100%;scroll-snap-align:start;scroll-snap-stop:always;display:flex;flex-direction:column;align-items:center;padding:4px 12px 16px;gap:10px}
+.kvp{flex:1;min-height:0;aspect-ratio:9/16;max-width:100%;border-radius:16px;overflow:hidden;background:#111}
+.kvp iframe{width:100%;height:100%;border:0}
+.kvs b{font-size:16px;text-align:center}.kvs small{opacity:.6}
+.kvs .b{flex:0 0 auto;width:100%;max-width:320px}
+#kvadm{display:none;flex:1;min-height:0;overflow-y:auto;background:var(--bg);color:var(--text);padding:16px}
+#kvadm input{width:100%;padding:12px;margin:0 0 8px;font-size:16px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--text)}
+#kvadm .kpc{display:flex;align-items:center;gap:8px}#kvadm .kpc span{flex:1;overflow-wrap:anywhere}
+</style>
+<div id="kvid"><div id="kvh"><button id="kvb" type="button" aria-label="Geri">←</button><b>Videolar</b><button id="kva" type="button" aria-label="Video ekle" style="display:none">＋</button></div><div id="kvf"></div>
+<div id="kvadm"><input id="kvl" placeholder="YouTube linki" autocapitalize="off"><input id="kvt" placeholder="Başlık"><input id="kvd" type="number" placeholder="Ders numarası (boş olabilir)"><button class="b" id="kvs" type="button" style="width:100%;margin-bottom:14px">Ekle</button><div id="kvls"></div></div></div>
+<script>
+(function(){try{
+var $=function(i){return document.getElementById(i)},LS=localStorage,A=window.Android;
+var BASE=[{id:"ufQlS_sfrnw",t:"Python videosu",d:0}],V;
+try{V=JSON.parse(LS.getItem("kd_videos"))||BASE}catch(e){V=BASE}
+function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e}
+function btn(t,f,c){var b=el("button",c||"b",t);b.type="button";b.onclick=f;return b}
+function vid(s){var m=String(s).match(/(?:youtu\.be\/|shorts\/|[?&]v=|embed\/)([\w-]{11})/);return m&&m[1]}
+function src(id){return A?"https://com.kodla.app/yt/"+id:"https://www.youtube.com/embed/"+id+"?playsinline=1&rel=0"}
+var io;
+function feed(first){var f=$("kvf");f.innerHTML="";if(io)io.disconnect();
+ io=new IntersectionObserver(function(es){es.forEach(function(e){var p=e.target.querySelector(".kvp");
+  if(e.intersectionRatio>=.6){if(!p.firstChild){var i=document.createElement("iframe");i.allow="autoplay; encrypted-media; picture-in-picture";i.referrerPolicy="strict-origin-when-cross-origin";i.src=src(p.dataset.id);p.appendChild(i)}}
+  else p.innerHTML=""})},{root:f,threshold:[0,.6]});
+ if(!V.length)f.appendChild(el("div","kvs","Henüz video yok."));
+ V.forEach(function(v,n){var s=el("div","kvs"),p=el("div","kvp");p.dataset.id=v.id;s.appendChild(p);s.appendChild(el("b","",v.t));
+  if(v.d&&LESSONS[v.d-1])s.appendChild(btn("Şimdi dene: "+LESSONS[v.d-1].t,function(){close();$("tabL").click();cur=v.d-1;ti=0;render();var k=$("kseg")&&$("kseg").querySelector("[data-p=kod]");if(k)k.click()}));
+  if(n<V.length-1)s.appendChild(el("small","","↑ Sonraki video için kaydır"));
+  f.appendChild(s);io.observe(s)});
+ if(first)setTimeout(function(){var k=V.indexOf(first);if(k>0)f.scrollTop=k*f.clientHeight},50)}
+function show(adm){$("kvadm").style.display=adm?"block":"none";$("kvf").style.display=adm?"none":"block";if(adm){$("kvf").innerHTML="";list()}else feed()}
+function open(first){$("kvid").style.display="flex";$("kvadm").style.display="none";$("kvf").style.display="block";
+ $("kva").style.display=window.KDP&&KDP.P.admin?"":"none";feed(first);load(function(changed){if(changed&&$("kvid").style.display==="flex"&&$("kvadm").style.display==="none")feed(first&&V.filter(function(x){return x.id===first.id})[0])})}
+function close(){$("kvid").style.display="none";$("kvf").innerHTML="";if(io)io.disconnect()}
+function load(cb){if(!window.KDP)return;KDP.fs("get","videos/list",{},function(r){if(r.error||!r.exists){cb&&cb(false);return}
+ var s=r.data.items,old=JSON.stringify(V);try{V=JSON.parse(s).filter(function(x){return /^[\w-]{11}$/.test(x.id)})}catch(e){return}
+ LS.setItem("kd_videos",JSON.stringify(V));cb&&cb(old!==JSON.stringify(V))})}
+/* yönetici: her değişiklikte önce güncel listeyi al */
+function change(f,done){KDP.fs("get","videos/list",{},function(r){if(r.error){toast("Hata: "+KDP.emsg(r.error));return}
+ var l;try{l=r.exists?JSON.parse(r.data.items):V.slice()}catch(e){l=V.slice()}l=f(l);
+ KDP.fs("set","videos/list",{data:{items:JSON.stringify(l)}},function(q){if(q.error){toast("Kaydedilemedi: "+KDP.emsg(q.error));return}V=l;LS.setItem("kd_videos",JSON.stringify(V));list();done&&done()})})}
+function list(){var b=$("kvls");b.innerHTML="";V.forEach(function(v){var r=el("div","kpc");r.appendChild(el("span","",v.t+(v.d?" · Ders "+v.d:"")));
+ r.appendChild(btn("Sil",function(){if(confirm("Video listeden çıkarılsın mı?"))change(function(l){return l.filter(function(x){return x.id!==v.id})})},"chip"));b.appendChild(r)})}
+$("kvs").onclick=function(){var id=vid($("kvl").value),t=$("kvt").value.trim(),d=+$("kvd").value||0;
+ if(!id){toast("Geçerli bir YouTube linki yapıştır");return}if(!t){toast("Başlık yaz");return}
+ change(function(l){return [{id:id,t:t,d:d}].concat(l.filter(function(x){return x.id!==id}))},function(){$("kvl").value=$("kvt").value=$("kvd").value="";toast("Video eklendi")})};
+$("kvb").onclick=function(){$("kvadm").style.display==="block"?show(false):close()};
+$("kva").onclick=function(){show($("kvadm").style.display!=="block")};
+document.addEventListener("visibilitychange",function(){if(document.hidden&&$("kvid").style.display==="flex")close()});
+/* üst sekme */
+var tabs=document.querySelector("main>.chips");if(tabs){var t=btn("▶ Videolar",function(){open()},"chip");t.id="tabV";tabs.appendChild(t)}
+/* derste "Videoyu izle" */
+var r0=render;render=function(){r0();var o=$("kvw");if(o)o.remove();
+ var v=V.filter(function(x){return x.d===cur+1})[0],m=document.querySelector("main");
+ if(v&&!(m&&m.classList.contains("plock"))){var b=btn("▶ Bu dersin videosunu izle",function(){open(v)},"b alt");b.id="kvw";b.style.cssText="width:100%;margin-bottom:10px";$("lbody").parentNode.insertBefore(b,$("lbody"))}};
+var ob=window.kodlaBack;window.kodlaBack=function(){if($("kvid").style.display==="flex"){$("kvb").click();return true}return ob?ob():false};
+render();setTimeout(function(){load(function(c){if(c)render()})},2500);
+}catch(e){console.error(e)}})();
+</script>
