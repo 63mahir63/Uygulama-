@@ -97,8 +97,11 @@ html.kd main.typing .top,html.kd main.typing>.chips,html.kd main.typing #prog,ht
   function setCs(t){var c=g("gcloud");if(c)c.textContent=t}
 
   /* ---- Bulut eşitleme ---- */
-  function sched(){if(!cur||!A||!A.cloudPush)return;clearTimeout(pt);pt=setTimeout(push,10000)}
-  function push(){if(!cur||!A||!A.cloudPush)return;var d=JSON.stringify(snap());if(d.length>900000)return;setCs("Kaydediliyor… (internet gerekir)");A.cloudPush(d,String(num("kodla-lt")||Date.now()))}
+  function sched(){if(!cur||!A||!A.cloudPush)return;dirty=true;clearTimeout(pt);pt=setTimeout(push,2000)}
+  var dirty=false;
+  function flush(){if(dirty){clearTimeout(pt);push()}}
+  document.addEventListener("visibilitychange",function(){if(document.hidden)flush()});
+  function push(){if(!cur||!A||!A.cloudPush)return;var d=JSON.stringify(snap());if(d.length>900000)return;dirty=false;setCs("Kaydediliyor… (internet gerekir)");A.cloudPush(d,String(num("kodla-lt")||Date.now()))}
   function pull(){if(cur&&A&&A.cloudPull){setCs("Hesapla eşitleniyor…");A.cloudPull()}}
   function bump(k){if(sup||!SY[k])return;sup=true;try{LS.setItem("kodla-lt",String(Date.now()))}catch(e){}sup=false;sched()}
   var si=Storage.prototype.setItem,ri=Storage.prototype.removeItem;
@@ -165,7 +168,7 @@ html.kd main.typing .top,html.kd main.typing>.chips,html.kd main.typing #prog,ht
     else show(null);
   };
   g("gbtn").onclick=function(){ if(window.Android&&Android.googleLogin) Android.googleLogin(); };
-  g("gout").onclick=function(){ if(window.Android&&Android.googleLogout) Android.googleLogout(); };
+  g("gout").onclick=function(){ flush(); if(window.Android&&Android.googleLogout) Android.googleLogout(); };
 
   /* ---- Yerleşim: üst çubuğa profil, Ders | Kod sayfaları ---- */
   try{
@@ -243,6 +246,11 @@ html.kd main.typing .top,html.kd main.typing>.chips,html.kd main.typing #prog,ht
       if(menu.style.display==="flex"){closeMenu();return true}
       return ob?ob():false};
   }catch(er){if(er)console.error(er)}
+
+  /* Tüm görevleri çözülmüş ama "tamamlandı" işareti kaybolmuş dersleri onar */
+  try{var td=JSON.parse(LS.getItem("kodla-td")||"{}"),dn=JSON.parse(LS.getItem("kodla-done")||"{}"),fix=false;
+    LESSONS.forEach(function(L,i){if(!dn[i]&&L.tasks.every(function(_,j){return td[i+"_"+j]})){dn[i]=true;done[i]=true;fix=true}});
+    if(fix){LS.setItem("kodla-done",JSON.stringify(dn));render()}}catch(e){}
 
   try{var u=window.Android&&Android.currentUser(); if(u) show(JSON.parse(u));}catch(e){}
   var pk=document.getElementById("kdpre");if(pk)pk.remove();
