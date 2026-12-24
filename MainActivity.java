@@ -264,6 +264,31 @@ public class MainActivity extends Activity {
             .requestIdToken(getString(R.string.default_web_client_id)).requestEmail().build();
         gsc = GoogleSignIn.getClient(this, gso);
         setContentView(web);
+        // YouTube oynatıcı "file://" sayfasında çalışmaz: videoyu https kökenli küçük bir ara sayfadan gösteriyoruz.
+        web.setWebViewClient(new android.webkit.WebViewClient() {
+            @Override public android.webkit.WebResourceResponse shouldInterceptRequest(WebView v, android.webkit.WebResourceRequest r) {
+                Uri u = r.getUrl();
+                if (!"com.kodla.app".equals(u.getHost()) || u.getPath() == null || !u.getPath().startsWith("/yt/")) return null;
+                String id = u.getLastPathSegment();
+                if (id == null || !id.matches("[A-Za-z0-9_-]{11}")) return null;
+                String html = "<!DOCTYPE html><meta name='viewport' content='width=device-width,initial-scale=1'>"
+                    + "<meta name='referrer' content='strict-origin-when-cross-origin'>"
+                    + "<body style='margin:0;background:#000'><iframe style='position:fixed;inset:0;width:100%;height:100%;border:0' "
+                    + "allow='autoplay; encrypted-media; picture-in-picture' referrerpolicy='strict-origin-when-cross-origin' "
+                    + "src='https://www.youtube.com/embed/" + id + "?playsinline=1&rel=0'></iframe>";
+                return new android.webkit.WebResourceResponse("text/html", "UTF-8",
+                    new java.io.ByteArrayInputStream(html.getBytes(java.nio.charset.StandardCharsets.UTF_8)));
+            }
+            @Override public boolean shouldOverrideUrlLoading(WebView v, android.webkit.WebResourceRequest r) {
+                if (!r.isForMainFrame()) return false;
+                Uri u = r.getUrl();
+                if ("file".equals(u.getScheme())) return false;
+                if ("https".equals(u.getScheme())) {
+                    try { startActivity(new Intent(Intent.ACTION_VIEW, u)); } catch (Exception e) { }
+                }
+                return true;
+            }
+        });
         web.loadUrl("file:///android_asset/index.html");
         if (android.os.Build.VERSION.SDK_INT >= 33
                 && checkSelfPermission("android.permission.POST_NOTIFICATIONS") != android.content.pm.PackageManager.PERMISSION_GRANTED) {
