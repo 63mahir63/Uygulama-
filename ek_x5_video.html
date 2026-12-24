@@ -29,7 +29,8 @@ function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!==und
 function btn(t,f,c){var b=el("button",c||"b",t);b.type="button";b.onclick=f;return b}
 function vid(s){var m=String(s).match(/(?:youtu\.be\/|shorts\/|[?&]v=|embed\/)([\w-]{11})/);return m&&m[1]}
 function src(id){return A?"https://com.kodla.app/yt/"+id:"https://www.youtube.com/embed/"+id+"?playsinline=1&rel=0"}
-var io,F=0,playing=null;
+var io,F=0,playing=null,at=0;
+window.kdFullEnd=function(){setTimeout(function(){window.kdFull=false;var f=$("kvf");if(playing)f.scrollTop=at*f.clientHeight},600)};
 function items(){return F?V.filter(function(x){return x.d===F}):V}
 function grid(){var f=$("kvf");playing=null;if(io)io.disconnect();f.innerHTML="";f.className="grid";var L=items();
  $("kvtit").textContent=F?"Ders "+F+" videoları":"Videolar";
@@ -39,12 +40,13 @@ function grid(){var f=$("kvf");playing=null;if(io)io.disconnect();f.innerHTML=""
   var th=el("span","kvth");th.style.backgroundImage="url(https://i.ytimg.com/vi/"+v.id+"/hqdefault.jpg)";c.appendChild(th);
   c.onclick=function(){feed(v)};f.appendChild(c)})}
 function feed(first){var f=$("kvf"),L=items();playing=first;f.className="";f.innerHTML="";if(io)io.disconnect();
- io=new IntersectionObserver(function(es){es.forEach(function(e){var p=e.target.querySelector(".kvp");
-  if(e.intersectionRatio>=.6){if(!p.firstChild){var i=document.createElement("iframe");i.allow="autoplay; encrypted-media; picture-in-picture";i.referrerPolicy="strict-origin-when-cross-origin";i.src=src(p.dataset.id);p.appendChild(i)}}
+ io=new IntersectionObserver(function(es){if(window.kdFull||document.fullscreenElement)return;es.forEach(function(e){var p=e.target.querySelector(".kvp");
+  if(e.intersectionRatio>=.6){at=[].indexOf.call(f.children,e.target);if(!p.firstChild){var i=document.createElement("iframe");i.allow="autoplay; encrypted-media; picture-in-picture; fullscreen";i.allowFullscreen=true;i.referrerPolicy="strict-origin-when-cross-origin";i.src=src(p.dataset.id);p.appendChild(i)}}
   else p.innerHTML=""})},{root:f,threshold:[0,.6]});
  if(!L.length)f.appendChild(el("div","kvs","Henüz video yok."));
  L.forEach(function(v,n){var s=el("div","kvs"),p=el("div","kvp");p.dataset.id=v.id;s.appendChild(p);s.appendChild(el("b","",v.t));
   if(v.d&&LESSONS[v.d-1])s.appendChild(btn("Şimdi dene: "+LESSONS[v.d-1].t,function(){close();$("tabL").click();cur=v.d-1;ti=0;render();var k=$("kseg")&&$("kseg").querySelector("[data-p=kod]");if(k)k.click()}));
+  s.appendChild(el("small","","Tam ekran: oynatıcının sağ altındaki ⛶"));
   if(n<L.length-1)s.appendChild(el("small","","↑ Sonraki video için kaydır"));
   f.appendChild(s);io.observe(s)});
  if(first)setTimeout(function(){var k=L.indexOf(first);if(k>0)f.scrollTop=k*f.clientHeight},50)}
@@ -55,6 +57,7 @@ function close(){$("kvid").style.display="none";$("kvf").innerHTML="";if(io)io.d
 function load(cb){if(!window.KDP)return;KDP.fs("get","videos/list",{},function(r){if(r.error||!r.exists){cb&&cb(false);return}
  var s=r.data.items,old=JSON.stringify(V);try{V=JSON.parse(s).filter(function(x){return /^[\w-]{11}$/.test(x.id)})}catch(e){return}
  LS.setItem("kd_videos",JSON.stringify(V));cb&&cb(old!==JSON.stringify(V))})}
+window.KDV={open:open,list:function(){return V}};
 /* yönetici: her değişiklikte önce güncel listeyi al */
 function change(f,done){KDP.fs("get","videos/list",{},function(r){if(r.error){toast("Hata: "+KDP.emsg(r.error));return}
  var l;try{l=r.exists?JSON.parse(r.data.items):V.slice()}catch(e){l=V.slice()}l=f(l);
