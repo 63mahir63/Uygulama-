@@ -11,8 +11,14 @@
 #kvadm{display:none;flex:1;min-height:0;overflow-y:auto;background:var(--bg);color:var(--text);padding:16px}
 #kvadm input{width:100%;padding:12px;margin:0 0 8px;font-size:16px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--text)}
 #kvadm .kpc{display:flex;align-items:center;gap:8px}#kvadm .kpc span{flex:1;overflow-wrap:anywhere}
+#kvf.grid{scroll-snap-type:none;display:grid;grid-template-columns:1fr 1fr;gap:12px;align-content:start;padding:8px 12px 24px}
+.kvc{display:flex;flex-direction:column;justify-content:flex-end;gap:6px;background:#141a2e;border:1px solid #27345e;border-radius:14px;padding:8px;color:#fff;font:inherit;text-align:left;cursor:pointer;min-width:0}
+.kvc b{font-size:13.5px;line-height:1.35;overflow-wrap:anywhere}.kvc small{font-size:11px;opacity:.65}
+.kvth{position:relative;display:block;width:100%;aspect-ratio:4/3;border-radius:10px;background:#000 center/cover}
+.kvth::after{content:"▶";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:36px;height:36px;border-radius:50%;background:#000a;display:flex;align-items:center;justify-content:center;font-size:14px}
+.k2 .btns{gap:6px}.k2 .btns .b{flex:1 1 0;min-width:0;padding:8px 4px;font-size:14px}
 </style>
-<div id="kvid"><div id="kvh"><button id="kvb" type="button" aria-label="Geri">←</button><b>Videolar</b><button id="kva" type="button" aria-label="Video ekle" style="display:none">＋</button></div><div id="kvf"></div>
+<div id="kvid"><div id="kvh"><button id="kvb" type="button" aria-label="Geri">←</button><b id="kvtit">Videolar</b><button id="kva" type="button" aria-label="Video ekle" style="display:none">＋</button></div><div id="kvf"></div>
 <div id="kvadm"><input id="kvl" placeholder="YouTube linki" autocapitalize="off"><input id="kvt" placeholder="Başlık"><input id="kvd" type="number" placeholder="Ders numarası (boş olabilir)"><button class="b" id="kvs" type="button" style="width:100%;margin-bottom:14px">Ekle</button><div id="kvls"></div></div></div>
 <script>
 (function(){try{
@@ -23,20 +29,28 @@ function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!==und
 function btn(t,f,c){var b=el("button",c||"b",t);b.type="button";b.onclick=f;return b}
 function vid(s){var m=String(s).match(/(?:youtu\.be\/|shorts\/|[?&]v=|embed\/)([\w-]{11})/);return m&&m[1]}
 function src(id){return A?"https://com.kodla.app/yt/"+id:"https://www.youtube.com/embed/"+id+"?playsinline=1&rel=0"}
-var io;
-function feed(first){var f=$("kvf");f.innerHTML="";if(io)io.disconnect();
+var io,F=0,playing=null;
+function items(){return F?V.filter(function(x){return x.d===F}):V}
+function grid(){var f=$("kvf");playing=null;if(io)io.disconnect();f.innerHTML="";f.className="grid";var L=items();
+ $("kvtit").textContent=F?"Ders "+F+" videoları":"Videolar";
+ if(!L.length){var y=el("div","","Henüz video yok.");y.style.gridColumn="1/-1";f.appendChild(y)}
+ L.forEach(function(v){var c=el("button","kvc");c.type="button";c.appendChild(el("b","",v.t));
+  if(v.d&&LESSONS[v.d-1])c.appendChild(el("small","",LESSONS[v.d-1].t));
+  var th=el("span","kvth");th.style.backgroundImage="url(https://i.ytimg.com/vi/"+v.id+"/hqdefault.jpg)";c.appendChild(th);
+  c.onclick=function(){feed(v)};f.appendChild(c)})}
+function feed(first){var f=$("kvf"),L=items();playing=first;f.className="";f.innerHTML="";if(io)io.disconnect();
  io=new IntersectionObserver(function(es){es.forEach(function(e){var p=e.target.querySelector(".kvp");
   if(e.intersectionRatio>=.6){if(!p.firstChild){var i=document.createElement("iframe");i.allow="autoplay; encrypted-media; picture-in-picture";i.referrerPolicy="strict-origin-when-cross-origin";i.src=src(p.dataset.id);p.appendChild(i)}}
   else p.innerHTML=""})},{root:f,threshold:[0,.6]});
- if(!V.length)f.appendChild(el("div","kvs","Henüz video yok."));
- V.forEach(function(v,n){var s=el("div","kvs"),p=el("div","kvp");p.dataset.id=v.id;s.appendChild(p);s.appendChild(el("b","",v.t));
+ if(!L.length)f.appendChild(el("div","kvs","Henüz video yok."));
+ L.forEach(function(v,n){var s=el("div","kvs"),p=el("div","kvp");p.dataset.id=v.id;s.appendChild(p);s.appendChild(el("b","",v.t));
   if(v.d&&LESSONS[v.d-1])s.appendChild(btn("Şimdi dene: "+LESSONS[v.d-1].t,function(){close();$("tabL").click();cur=v.d-1;ti=0;render();var k=$("kseg")&&$("kseg").querySelector("[data-p=kod]");if(k)k.click()}));
-  if(n<V.length-1)s.appendChild(el("small","","↑ Sonraki video için kaydır"));
+  if(n<L.length-1)s.appendChild(el("small","","↑ Sonraki video için kaydır"));
   f.appendChild(s);io.observe(s)});
- if(first)setTimeout(function(){var k=V.indexOf(first);if(k>0)f.scrollTop=k*f.clientHeight},50)}
-function show(adm){$("kvadm").style.display=adm?"block":"none";$("kvf").style.display=adm?"none":"block";if(adm){$("kvf").innerHTML="";list()}else feed()}
-function open(first){$("kvid").style.display="flex";$("kvadm").style.display="none";$("kvf").style.display="block";
- $("kva").style.display=window.KDP&&KDP.P.admin?"":"none";feed(first);load(function(changed){if(changed&&$("kvid").style.display==="flex"&&$("kvadm").style.display==="none")feed(first&&V.filter(function(x){return x.id===first.id})[0])})}
+ if(first)setTimeout(function(){var k=L.indexOf(first);if(k>0)f.scrollTop=k*f.clientHeight},50)}
+function show(adm){$("kvadm").style.display=adm?"block":"none";$("kvf").style.display=adm?"none":"";if(adm){if(io)io.disconnect();$("kvf").innerHTML="";list()}else grid()}
+function open(d){F=d||0;$("kvid").style.display="flex";$("kvadm").style.display="none";$("kvf").style.display="";
+ $("kva").style.display=window.KDP&&KDP.P.admin?"":"none";grid();load(function(changed){if(changed&&$("kvid").style.display==="flex"&&$("kvadm").style.display==="none"&&!playing)grid()})}
 function close(){$("kvid").style.display="none";$("kvf").innerHTML="";if(io)io.disconnect()}
 function load(cb){if(!window.KDP)return;KDP.fs("get","videos/list",{},function(r){if(r.error||!r.exists){cb&&cb(false);return}
  var s=r.data.items,old=JSON.stringify(V);try{V=JSON.parse(s).filter(function(x){return /^[\w-]{11}$/.test(x.id)})}catch(e){return}
@@ -50,15 +64,15 @@ function list(){var b=$("kvls");b.innerHTML="";V.forEach(function(v){var r=el("d
 $("kvs").onclick=function(){var id=vid($("kvl").value),t=$("kvt").value.trim(),d=+$("kvd").value||0;
  if(!id){toast("Geçerli bir YouTube linki yapıştır");return}if(!t){toast("Başlık yaz");return}
  change(function(l){return [{id:id,t:t,d:d}].concat(l.filter(function(x){return x.id!==id}))},function(){$("kvl").value=$("kvt").value=$("kvd").value="";toast("Video eklendi")})};
-$("kvb").onclick=function(){$("kvadm").style.display==="block"?show(false):close()};
+$("kvb").onclick=function(){if($("kvadm").style.display==="block")show(false);else if(playing)grid();else close()};
 $("kva").onclick=function(){show($("kvadm").style.display!=="block")};
-document.addEventListener("visibilitychange",function(){if(document.hidden&&$("kvid").style.display==="flex")close()});
+document.addEventListener("visibilitychange",function(){if(document.hidden&&playing)grid()});
 /* üst sekme */
 var tabs=document.querySelector("main>.chips");if(tabs){var t=btn("▶ Videolar",function(){open()},"chip");t.id="tabV";tabs.appendChild(t)}
-/* derste "Videoyu izle" */
-var r0=render;render=function(){r0();var o=$("kvw");if(o)o.remove();
- var v=V.filter(function(x){return x.d===cur+1})[0],m=document.querySelector("main");
- if(v&&!(m&&m.classList.contains("plock"))){var b=btn("▶ Bu dersin videosunu izle",function(){open(v)},"b alt");b.id="kvw";b.style.cssText="width:100%;margin-bottom:10px";$("lbody").parentNode.insertBefore(b,$("lbody"))}};
+/* Çalıştır'ın yanında: seçili dersin videoları */
+var kv=btn("Video",function(){open(cur+1)},"b alt");kv.id="kvw";$("hintbtn").parentNode.appendChild(kv);
+var r0=render;render=function(){r0();var n=V.filter(function(x){return x.d===cur+1}).length,m=document.querySelector("main");
+ kv.textContent="🎬 Video ("+n+")";kv.style.display=n&&!(m&&m.classList.contains("plock"))?"":"none"};
 var ob=window.kodlaBack;window.kodlaBack=function(){if($("kvid").style.display==="flex"){$("kvb").click();return true}return ob?ob():false};
 render();setTimeout(function(){load(function(c){if(c)render()})},2500);
 }catch(e){console.error(e)}})();
