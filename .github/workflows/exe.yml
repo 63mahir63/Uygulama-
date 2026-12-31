@@ -1,0 +1,35 @@
+name: EXE derle
+on:
+  push:
+  workflow_dispatch:
+jobs:
+  exe:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: "20" }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.13" }
+      - name: Dosyaları hazırla
+        env:
+          MASAUSTU_JSON: ${{ secrets.MASAUSTU_JSON }}
+        run: python exe.py
+      - name: Python'u (Pyodide) içine koy
+        shell: bash
+        run: |
+          npm pack pyodide@0.26.4
+          tar -xzf pyodide-0.26.4.tgz
+          mkdir -p exe/web/pyodide
+          cp package/pyodide.js package/pyodide.asm.js package/pyodide.asm.wasm package/python_stdlib.zip package/pyodide-lock.json exe/web/pyodide/
+      - name: EXE derle
+        working-directory: exe
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: "false"
+        run: |
+          npm install
+          npx electron-builder --win --publish never
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Kolaykod-exe
+          path: exe/dist/Kolaykod.exe
